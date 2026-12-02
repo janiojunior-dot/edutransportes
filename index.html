@@ -103,6 +103,10 @@ th{color:var(--muted);font-weight:600}
 #tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:10;max-width:260px}
 svg text{fill:var(--muted);font-size:11px}
 .note{font-size:.78rem;color:var(--muted);margin-top:8px}
+.paynote{max-width:1320px;margin:0 auto;padding:6px 16px 0}
+.paynote-in{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:.88rem}
+.paynote-in p{margin:4px 0 0}
+.paytag{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:1100px){.cols2{grid-template-columns:1fr}}
 </style>
@@ -120,8 +124,13 @@ svg text{fill:var(--muted);font-size:11px}
 </div></div>
 <header>
   <h1>Homogeneização de materiais de terraplenagem</h1>
-  <p>Informe o volume compactado e a densidade do aterro: a ferramenta calcula o fator de homogeneização (F<sub>h</sub>), o volume que precisa ser escavado no corte, o volume solto transportado e os índices físicos do solo em cada estado. A simulação de partículas mostra o mesmo material passando por corte → escavação → compactação.</p>
+  <p>Informe o volume compactado e a densidade do aterro: a ferramenta calcula o fator de homogeneização (F<sub>h</sub>), o volume geométrico que precisa ser escavado no corte (o volume pago), o volume solto que ocupa os caminhões (só para dimensionar a frota) e os índices físicos do solo em cada estado. A simulação de partículas mostra o mesmo material passando por corte → escavação → compactação.</p>
 </header>
+
+<section class="paynote" aria-label="Medição e pagamento do empolamento"><div class="paynote-in">
+  <b>Medição e pagamento — o empolamento não é pago à parte</b>
+  <p>Pelos critérios de medição das especificações do DNIT (DNIT 106/2009‑ES — Cortes; DNIT 108/2009‑ES — Aterros), o empolamento <b>já está incluído no preço unitário da contratada</b>. Escavação, carga e transporte são medidos e pagos pelo <b>volume geométrico real do corte</b>, levantado por topografia (seções antes e depois do serviço): <b>se a topografia indicou 1 m³ cortado, paga‑se 1 m³ escavado e 1 m³ transportado</b> (vezes a distância, quando o item é medido em m³·km), ainda que esse material ocupe 1,25 m³ solto na caçamba. O aterro é medido pelo volume geométrico compactado. O <b>volume solto serve apenas para dimensionar a frota e o número de viagens</b> — é custo da contratada, não quantidade de medição. Nesta ferramenta: o volume de corte calculado é o volume pago; o volume solto não é.</p>
+</div></section>
 
 <main class="layout">
   <!-- ===================== ENTRADAS ===================== -->
@@ -307,8 +316,8 @@ function render(){
   const u = st.unit;
   $("kpis").innerHTML = [
     ["hero","Fator de homogeneização F<sub>h</sub>", fmt(R.Fh,3), R.Fh>=1 ? "1 m³ compactado exige "+fmt(R.Fh,3)+" m³ de corte" : "Rocha/material denso: o aterro ocupa mais que o corte"],
-    ["","Volume a escavar (corte)", fmt(R.Vcorte,1)+" m³", st.loss? "inclui "+fmt(st.loss,0)+"% de perdas" : "volume geométrico in situ"],
-    ["","Volume solto transportado", fmt(R.Vsolto,1)+" m³", "empolamento "+fmt(R.E*100,1)+"% · "+R.trips.toLocaleString("pt-BR")+" viagens de "+fmt(st.truck,0)+" m³"],
+    ["","Volume a escavar (corte) <span class='paytag'>pago</span>", fmt(R.Vcorte,1)+" m³", "volume geométrico in situ — é o medido e pago na escavação e no transporte"+(st.loss? " · inclui "+fmt(st.loss,0)+"% de perdas" : "")],
+    ["","Volume solto na caçamba <span class='paytag'>não pago</span>", fmt(R.Vsolto,1)+" m³", "só dimensiona a frota: "+R.trips.toLocaleString("pt-BR")+" viagens de "+fmt(st.truck,0)+" m³ · empolamento "+fmt(R.E*100,1)+"% incluso no preço unitário"],
     ["","Massa seca de sólidos", fmt(R.Ms,1)+" t", "constante nos três estados"],
     ["","Grau de compactação", fmt(R.GC*100,1)+"%", "ρd,comp / ρd,máx"],
     ["", R.water>=0 ? "Água a adicionar" : "Água a remover (aeração)", fmt(Math.abs(R.water),1)+" m³", "de w = "+fmt(st.wNat,1)+"% para "+fmt(st.wComp,1)+"%"],
@@ -328,7 +337,7 @@ function render(){
   $("alerts").innerHTML = A.map(([c,t])=>`<div class="alert ${c}">${t}</div>`).join("");
 
   // diagrama de fases
-  const states = [["Corte (in situ)", R.pNat, st.wNat],["Solto (caminhão)", R.pLoose, st.wNat],["Compactado", R.pComp, st.wComp]];
+  const states = [["Corte (in situ) · pago", R.pNat, st.wNat],["Solto (caminhão) · não pago", R.pLoose, st.wNat],["Compactado · pago no aterro", R.pComp, st.wComp]];
   const vols = states.map(([n,p,w]) => {
     const Vs = R.Ms/st.Gs, Vw = R.Ms*w/100, Vt = R.Ms/p.rhoD;
     return {n, Vs, Vw:Math.min(Vw, Math.max(0,Vt-Vs)), Va:Math.max(0, Vt-Vs-Vw), Vt};
@@ -357,7 +366,7 @@ function render(){
   m.push(`Volume de corte: <code>Vcorte = Vc × Fh × (1 + perdas) = ${fmt(R.Vc,1)} × ${fmt(R.Fh,3)} × ${fmt(1+st.loss/100,2)} = ${fmt(R.Vcorte,1)} m³</code>`);
   m.push(`Massa seca de sólidos: <code>Ms = Vc × ρd,comp = ${fmt(R.Vc,1)} × ${d3(R.rhoCompD)} = ${fmt(R.Ms,1)} t</code>`);
   m.push(`Empolamento: <code>E = ρd,corte / ρd,solto − 1 = ${d3(st.rhoNat)} / ${d3(st.rhoLoose)} − 1 = ${fmt(R.E*100,1)}%</code>`);
-  m.push(`Volume solto: <code>Vsolto = Vcorte × (1 + E) = ${fmt(R.Vcorte,1)} × ${fmt(1+R.E,3)} = ${fmt(R.Vsolto,1)} m³</code> → <code>⌈${fmt(R.Vsolto,1)} / ${fmt(st.truck,0)}⌉ = ${R.trips} viagens</code>`);
+  m.push(`Volume solto: <code>Vsolto = Vcorte × (1 + E) = ${fmt(R.Vcorte,1)} × ${fmt(1+R.E,3)} = ${fmt(R.Vsolto,1)} m³</code> → <code>⌈${fmt(R.Vsolto,1)} / ${fmt(st.truck,0)}⌉ = ${R.trips} viagens</code>. <b>Atenção:</b> o volume solto só dimensiona a frota. Escavação e transporte são medidos e pagos pelo volume geométrico do corte (<code>${fmt(R.Vcorte,1)} m³</code>); o empolamento já está no preço unitário da contratada.`);
   m.push(`Fator de contração (inverso de Fh): <code>C = ρd,corte / ρd,comp = ${fmt(R.C,3)}</code> → redução volumétrica de ${fmt((1-R.C)*100,1)}% do corte para o aterro.`);
   m.push(`Grau de compactação: <code>GC = ρd,comp / ρd,máx = ${d3(R.rhoCompD)} / ${d3(st.rhoMax)} = ${fmt(R.GC*100,1)}%</code>`);
   m.push(`Água de compactação: <code>Mw = Ms × (w,comp − w,nat) = ${fmt(R.Ms,1)} × (${fmt(st.wComp,1)} − ${fmt(st.wNat,1)})% = ${fmt(R.water,1)} t ≈ ${fmt(R.water,1)} m³</code>`);

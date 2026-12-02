@@ -110,6 +110,10 @@ th{color:var(--muted);font-weight:600}
 .memo li{margin:7px 0;font-size:.9rem}
 .memo code{font-family:ui-monospace,Consolas,monospace;font-size:.84rem;background:var(--surface-2);padding:1px 5px;border-radius:4px}
 .note{font-size:.78rem;color:var(--muted);margin-top:8px}
+.paynote{max-width:1320px;margin:0 auto;padding:6px 16px 0}
+.paynote-in{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:.88rem}
+.paynote-in p{margin:4px 0 0}
+.paytag{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
 #tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:10;max-width:260px}
 footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.78rem}
 </style>
@@ -128,8 +132,13 @@ footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
 
 <header>
   <h1>Ciclo da terraplenagem: corte → transporte → aterro</h1>
-  <p>Acompanhe o mesmo solo nas três fases: o maciço escavado no corte (V<sub>c</sub>), o material empolado no caminhão (V<sub>s</sub>) e o aterro compactado pelo rolo pé de carneiro (V<sub>comp</sub>). A massa de sólidos é a mesma do início ao fim — o que muda é o volume de vazios.</p>
+  <p>Acompanhe o mesmo solo nas três fases: o maciço escavado no corte (V<sub>c</sub>), o material empolado no caminhão (V<sub>s</sub>, que só dimensiona a frota e não é pago) e o aterro compactado pelo rolo pé de carneiro (V<sub>comp</sub>). A massa de sólidos é a mesma do início ao fim — o que muda é o volume de vazios.</p>
 </header>
+
+<section class="paynote" aria-label="Medição e pagamento do empolamento"><div class="paynote-in">
+  <b>Medição e pagamento — o empolamento não é pago à parte</b>
+  <p>Pelos critérios de medição das especificações do DNIT (DNIT 106/2009‑ES — Cortes; DNIT 108/2009‑ES — Aterros), o empolamento <b>já está incluído no preço unitário da contratada</b>. Escavação, carga e transporte são medidos e pagos pelo <b>volume geométrico real do corte (V<sub>c</sub>)</b>, levantado por topografia (seções antes e depois): <b>se a topografia indicou 1 m³ cortado, paga‑se 1 m³ escavado e 1 m³ transportado</b> (vezes a distância, quando o item é medido em m³·km), ainda que na caçamba ele ocupe 1 + E/100 m³. O aterro é medido pelo volume geométrico compactado (V<sub>comp</sub>). O <b>volume solto (V<sub>s</sub>) serve apenas para dimensionar a frota e o número de viagens</b> — é custo da contratada, não quantidade de medição.</p>
+</div></section>
 
 <main class="layout">
   <!-- ===================== ENTRADAS ===================== -->
@@ -201,7 +210,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
       <h2>Notas técnicas e recomendações de obra</h2>
       <ul>
         <li><b>Empolamento só existe no material solto.</b> O maciço tem densidade natural; ao ser desagregado pela escavadeira, os grãos e torrões perdem o arranjo e incorporam ar. É por isso que o transporte é dimensionado pelo volume solto V<sub>s</sub>, e não pelo volume medido no corte.</li>
-        <li><b>Medição e pagamento:</b> o corte é medido no corte (V<sub>c</sub>, por seções topográficas), o aterro no aterro (V<sub>comp</sub>); o transporte é pago em m³ de corte × distância (momento de transporte). Não confunda os três volumes no orçamento.</li>
+        <li><b>Medição e pagamento (DNIT 106/2009‑ES e 108/2009‑ES):</b> escavação e transporte são medidos pelo volume geométrico do corte (V<sub>c</sub>, por seções topográficas antes e depois); o aterro, pelo volume geométrico compactado (V<sub>comp</sub>). <b>O empolamento não é pago:</b> o custo das viagens a mais já está no preço unitário da contratada. Se a topografia indicou 1 m³ cortado, paga‑se 1 m³ transportado — nunca os 1 + E/100 m³ soltos.</li>
         <li><b>Fator de homogeneização:</b> como o aterro compactado costuma ser mais denso que o terreno natural, cada m³ de aterro consome F<sub>h</sub> m³ de corte (tipicamente 1,05 a 1,15 em solos). Em rocha detonada F<sub>h</sub> &lt; 1: o enrocamento tem mais vazios que a rocha sã e o aterro “cresce”.</li>
         <li><b>Umidade ótima:</b> compactar com w na faixa w<sub>ót</sub> ± 2% (DNIT 108/2009‑ES). Seco demais, os grãos não deslizam e o GC não é atingido; úmido demais, surge o solo “borrachudo” e a poropressão impede o adensamento. Use caminhão‑pipa ou aeração com grade.</li>
         <li><b>Espessura da camada solta:</b> o pé de carneiro compacta de baixo para cima — as patas penetram a camada fofa e amassam primeiro o fundo; com as passadas o rolo “sai” do solo. A camada solta deve ser compatível com o comprimento das patas (camada compactada ≤ 30 cm no corpo e ≤ 20 cm nas camadas finais). Veja a ferramenta <a href="rolo.html">Espessura de camada</a>.</li>
@@ -258,12 +267,12 @@ function renderResults(){
   $("kpis").innerHTML = `
     <div class="kpi"><div class="ph">Fase 1 · Corte</div><div class="l">Volume escavado V<sub>c</sub></div>
       <div class="v">${fmt(st.Vc,0)} m³</div><div class="s">maciço natural · ρ<sub>d</sub> = ${fmt(R.rdNat,3)} t/m³</div>
-      <span class="d">referência</span></div>
-    <div class="kpi"><div class="ph">Fase 2 · Transporte</div><div class="l">Volume transportado V<sub>s</sub></div>
-      <div class="v">${fmt(R.Vs,0)} m³</div><div class="s">${R.trips.toLocaleString("pt-BR")} viagens de ${fmt(st.cap,0)} m³ (≈ ${fmt(R.perTrip,1)} m³ por viagem)</div>
-      <span class="d">+${fmt(dS,0)} m³ (+${fmt(st.E,0)}% empolamento)</span></div>
-    <div class="kpi"><div class="ph">Fase 3 · Aterro</div><div class="l">Volume compactado V<sub>comp</sub></div>
-      <div class="v">${fmt(R.Vcomp,0)} m³</div><div class="s">F<sub>h</sub> = ${fmt(R.Fh,3)} · GC = ${fmt(R.GC*100,1)}%</div>
+      <span class="d">pago na escavação e no transporte</span></div>
+    <div class="kpi"><div class="ph">Fase 2 · Transporte</div><div class="l">Volume solto na caçamba V<sub>s</sub> <span class="paytag">não pago</span></div>
+      <div class="v">${fmt(R.Vs,0)} m³</div><div class="s">dimensiona a frota: ${R.trips.toLocaleString("pt-BR")} viagens de ${fmt(st.cap,0)} m³ (≈ ${fmt(R.perTrip,1)} m³ soltos por viagem). <b>Transporte pago: ${fmt(st.Vc,0)} m³</b> (geométrico do corte)</div>
+      <span class="d">+${fmt(dS,0)} m³ de empolamento — incluso no preço unitário da contratada</span></div>
+    <div class="kpi"><div class="ph">Fase 3 · Aterro</div><div class="l">Volume compactado V<sub>comp</sub> <span class="paytag">pago no aterro</span></div>
+      <div class="v">${fmt(R.Vcomp,0)} m³</div><div class="s">volume geométrico medido no aterro · F<sub>h</sub> = ${fmt(R.Fh,3)} · GC = ${fmt(R.GC*100,1)}%</div>
       <span class="d">${dC<=0?"−":"+"}${fmt(Math.abs(dC),0)} m³ em relação ao corte (${dC<=0?"−":"+"}${fmt(Math.abs(st.C),1)}%)</span></div>`;
 
   const A = [];
@@ -283,7 +292,7 @@ function renderResults(){
 
   // diagrama de fases
   const Vsol = R.Ms/st.Gs, Vw = R.Ms*st.w/100;
-  const rows = [["Corte (natural)", st.Vc],["Transporte (solto)", R.Vs],["Aterro (compactado)", R.Vcomp]];
+  const rows = [["Corte (natural) · pago", st.Vc],["Transporte (solto) · não pago", R.Vs],["Aterro (compactado) · pago", R.Vcomp]];
   const vmax = Math.max(...rows.map(r=>r[1]));
   $("phases").innerHTML = rows.map(([n,Vt])=>{
     const w_ = Math.min(Vw, Math.max(0,Vt-Vsol)), a = Math.max(0, Vt-Vsol-w_);
@@ -306,8 +315,9 @@ function renderResults(){
   $("memo").innerHTML = [
     `Massa específica seca natural: <code>ρd,nat = γnat / (1 + w) = ${d3(st.gnat)} / ${fmt(1+st.w/100,3)} = ${d3(R.rdNat)} t/m³</code>; índice de vazios inicial <code>e₀ = Gs/ρd − 1 = ${fmt(R.pN.e,3)}</code>.`,
     `Massa de sólidos (constante nas três fases): <code>Ms = Vc × ρd,nat = ${fmt(st.Vc,0)} × ${d3(R.rdNat)} = ${fmt(R.Ms,1)} t</code>.`,
-    `Volume solto: <code>Vs = Vc × (1 + E/100) = ${fmt(st.Vc,0)} × ${fmt(1+st.E/100,3)} = ${fmt(R.Vs,1)} m³</code> → densidade solta <code>ρd,solto = ρd,nat / (1 + E) = ${d3(R.rdSolto)} t/m³</code>.`,
-    `Viagens: <code>n = ⌈Vs / C<sub>cam</sub>⌉ = ⌈${fmt(R.Vs,1)} / ${fmt(st.cap,0)}⌉ = ${R.trips}</code>.`,
+    `Volume solto: <code>Vs = Vc × (1 + E/100) = ${fmt(st.Vc,0)} × ${fmt(1+st.E/100,3)} = ${fmt(R.Vs,1)} m³</code> → densidade solta <code>ρd,solto = ρd,nat / (1 + E) = ${d3(R.rdSolto)} t/m³</code>. <b>Vs não é medido nem pago:</b> o empolamento (${fmt(R.Vs-st.Vc,0)} m³) está incluído no preço unitário da contratada.`,
+    `Viagens (dimensionamento da frota): <code>n = ⌈Vs / C<sub>cam</sub>⌉ = ⌈${fmt(R.Vs,1)} / ${fmt(st.cap,0)}⌉ = ${R.trips}</code>.`,
+    `Quantidades de medição (pagas): escavação <code>${fmt(st.Vc,0)} m³</code> e transporte <code>${fmt(st.Vc,0)} m³</code> — ambos pelo volume geométrico do corte levantado por topografia (o transporte, multiplicado pela distância quando medido em m³·km); aterro <code>${fmt(R.Vcomp,0)} m³</code> geométricos compactados.`,
     `Volume compactado: <code>Vcomp = Vc × (1 − C/100) = ${fmt(st.Vc,0)} × ${fmt(1-st.C/100,3)} = ${fmt(R.Vcomp,1)} m³</code>, equivalente a <code>Fh = Vc / Vcomp = ${fmt(R.Fh,3)}</code> (logo <code>Fh = 1/(1 − C)</code>).`,
     `Densidade do aterro: <code>ρd,comp = ρd,nat × Fh = ${d3(R.rdComp)} t/m³</code> → <code>GC = ρd,comp / ρd,máx = ${d3(R.rdComp)} / ${d3(st.rmax)} = ${fmt(R.GC*100,1)}%</code>.`,
     `Relação solto → compactado (o que o rolo faz): <code>Vcomp / Vs = ${fmt(R.Vcomp/R.Vs,3)}</code> — a camada solta perde ${fmt((1-R.Vcomp/R.Vs)*100,1)}% da espessura ao ser compactada.`,
@@ -492,7 +502,7 @@ function draw(){
 
   // ---------- rótulos das estações ----------
   ctx.font = "600 13px system-ui,sans-serif"; ctx.fillStyle = css.ink; ctx.textBaseline="alphabetic";
-  ctx.fillText("1 · Corte (Vc)", 12, 24); ctx.fillText("2 · Transporte (Vs)", 360, 24); ctx.fillText("3 · Aterro (Vcomp)", V.valleyX+20, 24);
+  ctx.fillText("1 · Corte (Vc)", 12, 24); ctx.fillText("2 · Transporte (pago = Vc)", 360, 24); ctx.fillText("3 · Aterro (Vcomp)", V.valleyX+20, 24);
   ctx.font = "12px system-ui,sans-serif"; ctx.fillStyle = css.muted;
   ctx.fillText(`escavado: ${fmt(st.Vc*S.fExc,0)} m³`, 12, 42);
   ctx.fillStyle = css.ink; ctx.globalAlpha = 0.75;
@@ -554,13 +564,13 @@ function drawTruck(xT, fill, tilt, S){
   if (fill > 0.001){
     const loadSolto = R.perTrip*fill, loadCorte = loadSolto/(1+st.E/100);
     const trip = Math.min(R.trips, Math.max(1, Math.ceil(S.fExc*R.trips - 1e-9)));
-    const bxb = clamp(xT-20, 4, V.W-236), byb = 172;
-    ctx.fillStyle = css.surface; ctx.strokeStyle = css.line; ctx.lineWidth = 1; rr(bxb, byb, 232, 50, 8); ctx.fill(); ctx.stroke();
+    const bxb = clamp(xT-20, 4, V.W-284), byb = 172;
+    ctx.fillStyle = css.surface; ctx.strokeStyle = css.line; ctx.lineWidth = 1; rr(bxb, byb, 280, 50, 8); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(xT+80, byb+50); ctx.lineTo(xT+88, byb+58); ctx.lineTo(xT+96, byb+50); ctx.fill();
     ctx.fillStyle = css.ink; ctx.font = "600 12px system-ui,sans-serif"; ctx.textBaseline="middle";
-    ctx.fillText(`Volume transportado: ${fmt(loadSolto,1)} m³`, bxb+10, byb+16);
+    ctx.fillText(`Pago: ${fmt(loadCorte,1)} m³ (geométrico do corte)`, bxb+10, byb+16);
     ctx.font = "11px system-ui,sans-serif"; ctx.fillStyle = css.muted;
-    ctx.fillText(`= ${fmt(loadCorte,1)} m³ de corte (+${fmt(st.E,0)}%) · viagem ${trip}/${R.trips}`, bxb+10, byb+34);
+    ctx.fillText(`ocupa ${fmt(loadSolto,1)} m³ soltos (+${fmt(st.E,0)}% não pago) · viagem ${trip}/${R.trips}`, bxb+10, byb+34);
   }
 }
 
@@ -599,8 +609,9 @@ function updateLive(S, gcLayer){
   const done = t >= total();
   const trips = Math.min(R.trips, Math.floor(S.fDump*R.trips + 1e-9));
   const html = [
-    ["Escavado no corte", fmt(st.Vc*S.fExc,0)+" m³"],
-    ["Transportado (solto)", fmt(R.Vs*S.fDump,0)+" m³"],
+    ["Escavado no corte (pago)", fmt(st.Vc*S.fExc,0)+" m³"],
+    ["Transporte pago (geométrico)", fmt(st.Vc*S.fDump,0)+" m³"],
+    ["Volume solto movido (não pago)", fmt(R.Vs*S.fDump,0)+" m³"],
     ["Viagens concluídas", `${trips} / ${R.trips}`],
     ["Compactado no aterro", fmt(R.Vcomp*S.fComp,0)+" m³"],
     ["GC da camada atual", fmt(gcLayer*100,1)+"%"],

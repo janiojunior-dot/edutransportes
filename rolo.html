@@ -87,6 +87,9 @@ svg text{fill:var(--muted);font-size:11px}
 .norm,.probs{padding-left:18px;margin:6px 0}
 .probs li.on{font-weight:600}
 .note{font-size:.78rem;color:var(--muted);margin-top:8px}
+.paynote{max-width:1320px;margin:0 auto;padding:6px 16px 0}
+.paynote-in{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:.88rem}
+.paynote-in p{margin:4px 0 0}
 #tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:10;max-width:280px}
 footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.78rem}
 </style>
@@ -107,6 +110,11 @@ footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
   <h1>Espessura da camada × rolo pé de carneiro</h1>
   <p>Defina a altura da camada solta e veja, passada a passada, até onde o rolo consegue compactar. Camadas altas demais ficam com a superfície densa e o fundo fofo — um defeito que o controle raso não detecta.</p>
 </header>
+
+<section class="paynote" aria-label="Medição e pagamento do empolamento"><div class="paynote-in">
+  <b>Medição e pagamento — o empolamento não é pago à parte</b>
+  <p>Pelos critérios de medição das especificações do DNIT (DNIT 106/2009‑ES — Cortes; DNIT 108/2009‑ES — Aterros), o empolamento <b>já está incluído no preço unitário da contratada</b>. Escavação, carga e transporte são pagos pelo <b>volume geométrico real do corte</b>, levantado por topografia: <b>1 m³ cortado = 1 m³ escavado e 1 m³ transportado pagos</b> (vezes a distância, quando medido em m³·km). O aterro é pago pelo volume geométrico compactado, medido no aterro. A “camada solta” desta ferramenta é só uma espessura de execução: o material solto não é medido nem pago — retrabalho por camada mal compactada também é custo da contratada.</p>
+</div></section>
 
 <main class="layout">
   <section class="card controls" aria-label="Parâmetros">

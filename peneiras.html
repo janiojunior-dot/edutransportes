@@ -109,6 +109,9 @@ svg text{fill:var(--muted);font-size:11px}
 .atb .mk{position:absolute;top:-22px;transform:translateX(-50%);font-size:.75rem;color:var(--ink);white-space:nowrap}
 .atb .mk::after{content:"";position:absolute;left:50%;top:18px;height:38px;border-left:2px solid var(--ink)}
 .note{font-size:.78rem;color:var(--muted);margin-top:8px}
+.paynote{max-width:1320px;margin:0 auto;padding:6px 16px 0}
+.paynote-in{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:.88rem}
+.paynote-in p{margin:4px 0 0}
 #tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:10;max-width:280px}
 footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.78rem}
 </style>
@@ -129,6 +132,11 @@ footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
   <h1>Granulometria, plasticidade e aptidão para terraplenagem</h1>
   <p>Escolha um solo típico do Brasil (ou informe seu ensaio), agite o jogo de peneiras e veja o que fica retido em cada uma. A ferramenta classifica o solo (HRB/AASHTO e SUCS), interpreta os limites de Atterberg, avalia o uso em aterro e pavimento e sugere correções de campo.</p>
 </header>
+
+<section class="paynote" aria-label="Medição e pagamento do empolamento"><div class="paynote-in">
+  <b>Medição e pagamento — o empolamento não é pago à parte</b>
+  <p>Pelos critérios de medição das especificações do DNIT (DNIT 106/2009‑ES — Cortes; DNIT 108/2009‑ES — Aterros), o empolamento <b>já está incluído no preço unitário da contratada</b>. Escavação, carga e transporte são medidos e pagos pelo <b>volume geométrico real do corte</b>, levantado por topografia: <b>se a topografia indicou 1 m³ cortado, paga‑se 1 m³ escavado e 1 m³ transportado</b> (vezes a distância, quando o item é medido em m³·km), ainda que o material ocupe mais volume solto na caçamba. O aterro é medido pelo volume geométrico compactado. O volume solto serve apenas para dimensionar a frota. A granulometria e a plasticidade influenciam o empolamento do solo, mas não mudam essa regra de medição.</p>
+</div></section>
 
 <main class="layout">
   <!-- ===================== ENTRADAS ===================== -->
