@@ -6,6 +6,7 @@ Ferramentas web interativas de Engenharia de Transportes — Me. Jânio Silva Ju
 |---|---|---|
 | Homogeneização de terraplenagem | `index.html` | `/` |
 | Granulometria, plasticidade e aptidão de solos | `peneiras.html` | `/peneiras` (também `/granulometria` e `/peneiramento`) |
+| Espessura de camada × rolo pé de carneiro | `rolo.html` | `/rolo` (também `/pe-de-carneiro` e `/compactacao`) |
 
 Site estático: HTML puro, sem build e sem dependências externas.
 
@@ -13,7 +14,7 @@ Site estático: HTML puro, sem build e sem dependências externas.
 Abra `index.html` ou `peneiras.html` no navegador.
 
 ## Publicar na Vercel
-Suba a **pasta inteira** (os dois `.html` e o `vercel.json` precisam estar juntos na raiz).
+Suba a **pasta inteira** (todos os `.html` e o `vercel.json` precisam estar juntos na raiz).
 
 **Opção A — pelo painel (Git):** envie o repositório ao GitHub; em vercel.com → *Add New → Project* → importe o repositório:
 - Framework Preset: **Other**

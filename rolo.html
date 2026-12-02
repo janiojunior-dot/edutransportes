@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espessura de Camada</title>
+<meta name="description" content="Simulação da compactação com rolo pé de carneiro: efeito da espessura da camada na profundidade compactada, com bulbo de tensões, perfil de grau de compactação e critérios normativos.">
+<meta name="theme-color" content="#2f6db3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%239a6a3f'/%3E%3Ccircle cx='10' cy='20' r='5' fill='%23e8c79a'/%3E%3Ccircle cx='21' cy='21' r='4' fill='%23d9b27a'/%3E%3Ccircle cx='16' cy='11' r='4.5' fill='%23f1d9b5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#f0ede6; --ink:#1f1d1a; --muted:#6b665e; --line:#dcd6cb;
+  --accent:#2f6db3; --accent-ink:#ffffff; --warn-bg:#fff4dc; --warn-ink:#7a4b00; --bad-bg:#fde7e4; --bad-ink:#8c1d10;
+  --ok-bg:#e6f3e8; --ok-ink:#1f5c2a; --bad-line:#c0392b;
+  --sim-bg:#eaf0f5; --drum:#e0a526; --drum-edge:#6b4d0e; --prev:#8d8378;
+  --s2:#7f9cc0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141311; --surface:#1d1c1a; --surface-2:#262421; --ink:#ece8e1; --muted:#a39d93; --line:#3a3732;
+    --accent:#6ea6e6; --accent-ink:#0d1622; --warn-bg:#3a2c10; --warn-ink:#f3c873; --bad-bg:#3d1914; --bad-ink:#f3a497;
+    --ok-bg:#16301b; --ok-ink:#9bd6a5; --bad-line:#ff7a6b;
+    --sim-bg:#1a1d21; --drum:#d39a22; --drum-edge:#f0cf80; --prev:#5d5750;
+    --s2:#9db6d6;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141311; --surface:#1d1c1a; --surface-2:#262421; --ink:#ece8e1; --muted:#a39d93; --line:#3a3732;
+  --accent:#6ea6e6; --accent-ink:#0d1622; --warn-bg:#3a2c10; --warn-ink:#f3c873; --bad-bg:#3d1914; --bad-ink:#f3a497;
+  --ok-bg:#16301b; --ok-ink:#9bd6a5; --bad-line:#ff7a6b;
+  --sim-bg:#1a1d21; --drum:#d39a22; --drum-edge:#f0cf80; --prev:#5d5750;
+  --s2:#9db6d6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.topbar{border-bottom:1px solid var(--line);background:var(--surface)}
+.topbar-in{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--ink);text-decoration:none}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap}
+.topbar nav a{color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:8px;font-size:.88rem}
+.topbar nav a:hover{background:var(--surface-2);color:var(--ink)}
+.topbar nav a[aria-current=page]{background:var(--surface-2);color:var(--ink);font-weight:600}
+.author{margin-left:auto;font-size:.9rem;font-weight:600;color:var(--ink);white-space:nowrap}
+header{padding:20px 16px 8px;max-width:1320px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+header p{margin:0;color:var(--muted);max-width:880px}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;max-width:1320px;margin:0 auto;padding:12px 16px 40px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card h2{font-size:1rem;margin:0 0 10px}
+.card h3{font-size:.85rem;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.controls{align-self:start;position:sticky;top:12px}
+@media (max-width:980px){.controls{position:static}}
+label.f{display:grid;grid-template-columns:1fr 96px;align-items:center;gap:8px;margin:5px 0;font-size:.9rem}
+label.f span small{color:var(--muted);display:block;font-size:.75rem;line-height:1.2}
+label.c{display:flex;align-items:center;gap:7px;font-size:.88rem;margin:6px 0}
+input[type=number],select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.big{display:flex;align-items:baseline;gap:8px;margin:4px 0}
+.big input[type=number]{width:90px;font-size:1.3rem;font-weight:650}
+.hint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+canvas{width:100%;display:block;border-radius:10px;background:var(--sim-bg)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:7px 11px;border-radius:8px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.scale{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);flex-wrap:wrap;margin-top:8px}
+.scale .ramp{width:200px;height:12px;border-radius:3px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:.78rem;color:var(--muted)}
+.kpi .v{font-size:1.4rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.kpi .s{font-size:.78rem;color:var(--muted)}
+.verdict{padding:12px 14px;border-radius:10px;font-size:.92rem}
+.verdict b.t{display:block;font-size:1.02rem;margin-bottom:2px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.verdict.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1100px){.cols2{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.legend i.line{height:2px;width:16px;border-radius:0;vertical-align:3px}
+svg text{fill:var(--muted);font-size:11px}
+.norm li,.probs li{margin:7px 0;font-size:.9rem}
+.norm,.probs{padding-left:18px;margin:6px 0}
+.probs li.on{font-weight:600}
+.note{font-size:.78rem;color:var(--muted);margin-top:8px}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:10;max-width:280px}
+footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.78rem}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">EduTransportes</a>
+  <nav aria-label="Ferramentas">
+    <a href="index.html">Homogeneização</a>
+    <a href="peneiras.html">Granulometria e plasticidade</a>
+    <a href="rolo.html" aria-current="page">Espessura de camada</a>
+  </nav>
+  <div class="author">Me. Jânio Silva Junior</div>
+</div></div>
+
+<header>
+  <h1>Espessura da camada × rolo pé de carneiro</h1>
+  <p>Defina a altura da camada solta e veja, passada a passada, até onde o rolo consegue compactar. Camadas altas demais ficam com a superfície densa e o fundo fofo — um defeito que o controle raso não detecta.</p>
+</header>
+
+<main class="layout">
+  <section class="card controls" aria-label="Parâmetros">
+    <h2>Camada</h2>
+    <div class="big"><input type="number" id="h" min="5" max="60" step="1"><span>cm de camada <b>solta</b></span></div>
+    <input type="range" id="hR" min="5" max="60" step="1" aria-label="Espessura da camada solta">
+    <p class="hint" id="hHint"></p>
+    <label class="f"><span>Tipo de camada</span>
+      <select id="layer"><option value="corpo">Corpo de aterro</option><option value="final">Camada final</option></select></label>
+    <label class="f"><span>GC mínimo exigido<small>% do Proctor</small></span><input type="number" id="req" min="85" max="105" step="1"></label>
+
+    <h3>Solo</h3>
+    <select id="soil" aria-label="Solo"></select>
+    <label class="f"><span>Umidade em relação à ótima<small>w − w<sub>ót</sub> (pontos %)</small></span><input type="number" id="dw" min="-6" max="6" step="0.5"></label>
+
+    <h3>Rolo pé de carneiro</h3>
+    <select id="roller" aria-label="Rolo"></select>
+    <label class="f"><span>Comprimento da pata<small>cm</small></span><input type="number" id="Lf" min="5" max="30" step="1"></label>
+    <label class="f"><span>Área da ponta da pata<small>cm²</small></span><input type="number" id="Af" min="20" max="200" step="5"></label>
+    <label class="f"><span>Pressão de contato na pata<small>kPa (estática)</small></span><input type="number" id="qf" min="500" max="8000" step="100"></label>
+    <label class="f"><span>Carga linear do tambor<small>kN/m (estática)</small></span><input type="number" id="Pl" min="10" max="150" step="5"></label>
+    <label class="c"><input type="checkbox" id="vib"> Vibratório (força dinâmica ≈ 0,8 × peso)</label>
+    <label class="f"><span>Número de passadas</span><input type="number" id="N" min="1" max="20" step="1"></label>
+  </section>
+
+  <section class="right">
+    <div class="card">
+      <canvas id="cv" aria-label="Seção transversal da camada sendo compactada pelo rolo pé de carneiro"></canvas>
+      <div class="btns">
+        <button class="btn primary" id="bRun">▶ Compactar</button>
+        <button class="btn" id="bEnd">⏭ Ir ao final</button>
+        <button class="btn" id="bReset">↺ Reiniciar</button>
+        <label class="c" style="margin:0 0 0 6px"><input type="checkbox" id="bulb" checked> bulbo de tensões</label>
+        <label class="c" style="margin:0 0 0 6px">velocidade <input type="range" id="spd" min="1" max="6" value="3" style="width:90px"></label>
+      </div>
+      <div class="scale"><span>Grau de compactação:</span><span>75%</span><canvas class="ramp" id="ramp" width="200" height="12" style="background:none"></canvas><span>105%</span>
+        <span style="margin-left:10px"><svg width="14" height="14"><rect width="14" height="14" fill="none" stroke="var(--bad-line)"/><path d="M0 14L14 0M-4 4L4-4M10 18L18 10" stroke="var(--bad-line)" stroke-width="1.5"/></svg> abaixo do GC exigido</span>
+        <span>· linhas horizontais = marcas a cada 5 cm da camada solta (mostram o quanto cada faixa adensou)</span></div>
+    </div>
+
+    <div id="verdict"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="cols2">
+      <div class="card">
+        <h2>Perfil de compactação na camada</h2>
+        <div class="legend"><span><i class="line" style="background:var(--accent)"></i>GC ao longo da profundidade</span><span><i class="line" style="background:var(--muted)"></i>GC exigido</span></div>
+        <div id="prof"></div>
+      </div>
+      <div class="card">
+        <h2>Por que a espessura importa</h2>
+        <div class="legend"><span><i class="line" style="background:var(--accent)"></i>GC no fundo da camada</span><span><i class="line" style="background:var(--s2)"></i>GC médio da camada</span><span><i style="background:var(--ink);border-radius:50%"></i>Sua camada</span></div>
+        <div id="thk"></div>
+        <p class="note" id="thkNote"></p>
+      </div>
+    </div>
+
+    <div class="cols2">
+      <div class="card">
+        <h2>O que dizem as normas</h2>
+        <ul class="norm" id="norm"></ul>
+      </div>
+      <div class="card">
+        <h2>Problemas de uma camada alta demais</h2>
+        <ul class="probs" id="probs"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Como o modelo funciona</h2>
+      <ul class="norm">
+        <li><b>Penetração e “saída” do rolo:</b> no solo fofo as patas afundam quase todo o seu comprimento e amassam o solo de baixo para cima. À medida que a camada ganha densidade, a resistência cresce e a penetração diminui a cada passada (o rolo “caminha para fora”).</li>
+        <li><b>Tensões em profundidade:</b> abaixo da ponta da pata a tensão vertical segue a solução de Boussinesq para área circular, σ = q[1 − (1 + (a/z)²)<sup>−3/2</sup>], somada à parcela do tambor como carga em faixa. A tensão cai rápido com a profundidade — é o bulbo de tensões desenhado na animação.</li>
+        <li><b>Resposta do solo:</b> cada faixa de 1 cm (em massa) adensa em direção a uma densidade-alvo que cresce com o logaritmo da tensão aplicada; cada passada percorre uma fração do caminho. A umidade fora da ótima reduz a densidade atingível (curva de compactação). A massa se conserva: a faixa adensada fica mais fina e a superfície desce.</li>
+        <li>Modelo didático calibrado para reproduzir a prática de campo (camada solta ≈ comprimento da pata + alguns centímetros). Não substitui o aterro experimental, que é o modo correto de definir espessura e número de passadas de uma obra.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>Referências: DNIT 108/2009‑ES (Terraplenagem — Aterros); ABNT NBR 5681 (Controle tecnológico da execução de aterros); ABNT NBR 7182 (Ensaio de compactação); ABNT NBR 7185 (Massa específica aparente in situ — frasco de areia). Confira sempre a revisão vigente e a especificação particular do projeto.</footer>
+<div id="tip"></div>
+
+<script>
+/* =========================================================
+   1. DADOS
+   ========================================================= */
+const SOILS = {
+  argila:  {nome:"Argila (CL/CH)",                 rhoMax:1.62, gcL:0.78, s100:520, sand:false},
+  silte:   {nome:"Silte argiloso (ML‑CL)",         rhoMax:1.70, gcL:0.78, s100:470, sand:false},
+  areiaArg:{nome:"Areia argilosa laterítica (SC)", rhoMax:1.95, gcL:0.80, s100:430, sand:false},
+  areia:   {nome:"Areia limpa (SP) — rolo inadequado", rhoMax:1.80, gcL:0.84, s100:300, sand:true},
+};
+const ROLLERS = {
+  estatico:{nome:"Pé de carneiro estático rebocado (pata longa)", Lf:20, Af:60, qf:2500, Pl:45, vib:false},
+  vibra:   {nome:"Pé de carneiro vibratório autopropelido (pata curta)", Lf:10, Af:120, qf:1600, Pl:55, vib:true},
+  pesado:  {nome:"Pé de carneiro pesado (patas tronco‑cônicas)", Lf:23, Af:90, qf:3500, Pl:70, vib:false},
+};
+const LIMIT = {corpo:30, final:20};       // espessura compactada máx. (cm) — DNIT 108/2009‑ES
+const SIG0 = 40;                           // kPa: abaixo disso não há adensamento
+const KNEAD = 0.6;                         // fração de q na zona amassada pela pata
+const B = 0.25;                            // m: largura de contato equivalente do tambor
+const WALK = 0.45;                         // expoente da "saída" do rolo
+
+const st = {h:30, layer:"corpo", req:100, soil:"argila", dw:0, roller:"estatico", N:8};
+function applyRoller(k){ Object.assign(st, ROLLERS[k], {roller:k}); }
+applyRoller("estatico");
+
+const $ = id => document.getElementById(id);
+const fmt = (x,d=1) => (x==null||!isFinite(x)) ? "—" : x.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+/* =========================================================
+   2. MODELO FÍSICO (coluna 1D discretizada em massa)
+   ========================================================= */
+function params(){
+  const s = SOILS[st.soil], dyn = st.vib ? 1.8 : 1;
+  const mw = 1 - 0.008*st.dw*st.dw;                      // perda de densidade atingível fora da ótima
+  return {
+    s, rhoL: s.rhoMax*s.gcL, rho100: s.rhoMax*mw, rhoMax: s.rhoMax,
+    q: st.qf*dyn, qS: st.Pl*dyn/B, a: Math.sqrt(st.Af/1e4/Math.PI), Lf: st.Lf,
+    alpha: st.vib ? 0.45 : 0.35,
+    s100: s.s100*(st.dw>2 ? 1+0.06*(st.dw-2) : 1),       // ramo úmido: poropressão reduz a eficiência
+  };
+}
+function makeCol(h, p){ const n = Math.max(1, Math.round(h)); return {rho:new Float64Array(n).fill(p.rhoL), t0:h/n}; }
+function sublayerT(col, i, p){ return col.t0*p.rhoL/col.rho[i]; }
+function colThick(col, p){ let t=0; for (let i=0;i<col.rho.length;i++) t+=sublayerT(col,i,p); return t; }
+function zoneGC(col, depth, p){ let z=0, m=0, w=0;
+  for (let i=0;i<col.rho.length && z<depth;i++){ const t=sublayerT(col,i,p); const tt=Math.min(t, depth-z); m+=col.rho[i]*tt; w+=tt; z+=t; }
+  return w ? m/w/p.rhoMax : 1; }
+function penOf(col, p){
+  const g = zoneGC(col, p.Lf, p), g0 = p.rhoL/p.rhoMax;
+  const f = clamp((1.03-g)/(1.03-g0), 0, 1);
+  return p.Lf*Math.max(0.1, Math.pow(f, WALK));
+}
+function stressAt(z, pen, p){ // z em cm a partir da superfície; retorna kPa
+  if (z <= pen) return p.q*KNEAD;
+  const dz = (z-pen)/100;
+  const sF = 1 - Math.pow(1/(1+(p.a/dz)**2), 1.5);              // Boussinesq — área circular (pata)
+  const th = Math.atan(B/(2*dz)), sS = (2*th + Math.sin(2*th))/Math.PI; // carga em faixa (tambor)
+  return p.q*sF + p.qS*sS;
+}
+function targetRho(sig, p){
+  const f = Math.log(Math.max(sig,1)/SIG0)/Math.log(p.s100/SIG0);
+  return p.rhoL + (p.rho100 - p.rhoL)*clamp(f, 0, 1.05);
+}
+function pass(col, p){
+  const pen = penOf(col, p); let z = 0;
+  for (let i=0;i<col.rho.length;i++){
+    const t = sublayerT(col,i,p), zc = z + t/2;
+    let T = targetRho(stressAt(zc, pen, p), p);
+    if (p.s.sand && zc < pen) T = Math.min(T, p.rhoL + 0.35*(p.rho100-p.rhoL)); // patas revolvem a areia
+    if (T > col.rho[i] || p.s.sand) col.rho[i] += (T - col.rho[i])*p.alpha;
+    z += t;
+  }
+  return pen;
+}
+function runCol(h, p, N){ const c = makeCol(h,p); for (let k=0;k<N;k++) pass(c,p); return c; }
+function colStats(col, p, req){
+  const n = col.rho.length, gc = Array.from(col.rho, r=>r/p.rhoMax);
+  const bottom = gc.slice(Math.max(0,n-2)).reduce((a,b)=>a+b,0)/Math.min(2,n);
+  let tot=0, m=0, bad=0; for (let i=0;i<n;i++){ const t=sublayerT(col,i,p); tot+=t; m+=col.rho[i]*t; if (gc[i]<req) bad+=t; }
+  return {gc, bottom, top:gc[0], avg:m/tot/p.rhoMax, thick:tot, bad};
+}
+
+/* =========================================================
+   3. SIMULAÇÃO ANIMADA (várias colunas ao longo da faixa)
+   ========================================================= */
+const V = {W:900, H:470, x0:30, x1:870, base:440, S:4.6, R:62};
+const NC = 140, CW = (V.x1-V.x0)/NC;
+let P, cols, sim;
+function resetSim(){
+  P = params(); cols = Array.from({length:NC}, ()=>makeCol(st.h, P));
+  sim = {running:false, done:false, passNo:0, dir:1, cx:V.x0-V.R-st.Lf*V.S, next:0, ang:0, pen:P.Lf};
+  $("bRun").textContent = "▶ Compactar";
+  updateResults();
+}
+function applyPassTo(ci){ sim.pen = pass(cols[ci], P); }
+function advance(dist){
+  const prev = sim.cx; sim.cx += sim.dir*dist; sim.ang += sim.dir*dist/(V.R+P.Lf*V.S*0.5);
+  // aplica a passada às colunas cujo centro o tambor cruzou
+  while (sim.next>=0 && sim.next<NC){
+    const xc = V.x0 + (sim.next+0.5)*CW;
+    if ((sim.dir>0 && sim.cx>=xc) || (sim.dir<0 && sim.cx<=xc)){ applyPassTo(sim.next); sim.next += sim.dir; } else break;
+  }
+  const outR = V.x1 + V.R + P.Lf*V.S, outL = V.x0 - V.R - P.Lf*V.S;
+  if ((sim.dir>0 && sim.cx>outR) || (sim.dir<0 && sim.cx<outL)){
+    sim.passNo++; sim.dir *= -1; sim.next = sim.dir>0 ? 0 : NC-1;
+    if (sim.passNo >= st.N){ sim.running=false; sim.done=true; $("bRun").textContent="▶ Compactar"; }
+    updateResults();
+  }
+}
+function finishAll(){
+  while (!sim.done){ advance(40); }
+}
+
+/* =========================================================
+   4. DESENHO
+   ========================================================= */
+const cv = $("cv"), ctx = cv.getContext("2d");
+let css = {};
+function readCss(){ const cs=getComputedStyle(document.documentElement); for (const k of ["sim-bg","drum","drum-edge","prev","ink","muted","bad-line","accent","surface"]) css[k]=cs.getPropertyValue("--"+k).trim(); hatch=null; }
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ()=>{ readCss(); drawRamp(); });
+function gcColor(g){ // rampa sequencial: claro (fofo) → escuro (denso)
+  const t = clamp((g-0.75)/0.30, 0, 1);
+  const h = 40 - 18*t, s = 55 - 10*t, l = 84 - 56*t;
+  return `hsl(${h} ${s}% ${l}%)`;
+}
+function drawRamp(){ const r=$("ramp"), c=r.getContext("2d"); for (let x=0;x<200;x++){ c.fillStyle=gcColor(0.75+0.30*x/199); c.fillRect(x,0,1,12); } }
+let hatch = null;
+function getHatch(){
+  if (hatch) return hatch;
+  const o = document.createElement("canvas"); o.width=o.height=8; const c=o.getContext("2d");
+  c.strokeStyle=css["bad-line"]; c.lineWidth=1.3; c.beginPath(); c.moveTo(0,8); c.lineTo(8,0); c.moveTo(-2,2); c.lineTo(2,-2); c.moveTo(6,10); c.lineTo(10,6); c.stroke();
+  return hatch = ctx.createPattern(o,"repeat");
+}
+function resize(){ const w=cv.clientWidth||900, dpr=devicePixelRatio||1; cv.width=Math.round(w*dpr); cv.height=Math.round(w*V.H/V.W*dpr); cv.style.height=(w*V.H/V.W)+"px"; hatch=null; }
+addEventListener("resize", resize);
+
+function surfaceY(ci){ return V.base - colThick(cols[ci], P)*V.S; }
+function draw(){
+  const sc = cv.width/V.W, req = st.req/100;
+  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=css["sim-bg"]; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(sc,0,0,sc,0,0);
+  // camada anterior
+  ctx.fillStyle = css.prev; ctx.fillRect(V.x0, V.base, V.x1-V.x0, V.H-V.base);
+  ctx.fillStyle = css.surface; ctx.font="11px system-ui,sans-serif"; ctx.textBaseline="middle";
+  ctx.fillText("camada anterior (já compactada)", V.x0+8, V.base+15);
+  // colunas
+  const showFail = sim.done || sim.passNo>0;
+  for (let ci=0; ci<NC; ci++){
+    const col = cols[ci], x = V.x0 + ci*CW; let y = V.base;
+    for (let i=col.rho.length-1;i>=0;i--){
+      const th = sublayerT(col,i,P)*V.S, g = col.rho[i]/P.rhoMax;
+      ctx.fillStyle = gcColor(g); ctx.fillRect(x, y-th, CW+0.6, th+0.6);
+      if (showFail && sim.done && g < req){ ctx.fillStyle = getHatch(); ctx.fillRect(x, y-th, CW+0.6, th+0.6); }
+      if (i%5===0 && i>0){ ctx.fillStyle="rgba(0,0,0,.28)"; ctx.fillRect(x, y-th-0.4, CW+0.6, 0.9); }
+      y -= th;
+    }
+  }
+  // cotas
+  const mid = Math.floor(NC/2), yTop0 = V.base - st.h*V.S, yTopNow = surfaceY(mid);
+  ctx.strokeStyle=css.muted; ctx.setLineDash([4,4]); ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(V.x0, yTop0); ctx.lineTo(V.x1, yTop0); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=css.muted; ctx.textAlign="right";
+  ctx.fillText(`topo da camada solta: ${fmt(st.h,0)} cm`, V.x1-4, yTop0-8);
+  ctx.textAlign="left";
+  // limite normativo (espessura compactada)
+  const lim = LIMIT[st.layer], yLim = V.base - lim*V.S;
+  if (yLim > 20){ ctx.strokeStyle=css.accent; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.moveTo(V.x0,yLim); ctx.lineTo(V.x0+150,yLim); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=css.accent; ctx.fillText(`limite compactado ${lim} cm`, V.x0+4, yLim-8); }
+  // tambor e patas
+  if (!sim.done || sim.running){
+    const ci = clamp(Math.floor((sim.cx-V.x0)/CW), 0, NC-1);
+    const onSoil = sim.cx > V.x0-V.R && sim.cx < V.x1+V.R;
+    const pen = onSoil ? (sim.running || sim.passNo>0 ? penOf(cols[ci],P) : P.Lf) : P.Lf;
+    const sy = onSoil ? surfaceY(ci) : yTop0;
+    const LfS = P.Lf*V.S, tipY = sy + pen*V.S, cy = tipY - V.R - LfS;
+    // bulbo de tensões sob a pata em contato
+    if ($("bulb").checked && onSoil && sim.running){ drawBulb(sim.cx, tipY); }
+    ctx.save(); ctx.translate(sim.cx, cy);
+    ctx.fillStyle = css.drum; ctx.strokeStyle = css["drum-edge"]; ctx.lineWidth = 2;
+    const nf = 12;
+    for (let k=0;k<nf;k++){ const a = sim.ang + k*2*Math.PI/nf;
+      ctx.save(); ctx.rotate(a);
+      ctx.beginPath(); ctx.moveTo(-7, V.R-2); ctx.lineTo(7, V.R-2); ctx.lineTo(4.5, V.R+LfS); ctx.lineTo(-4.5, V.R+LfS); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore(); }
+    ctx.beginPath(); ctx.arc(0,0,V.R,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = css["drum-edge"]; ctx.beginPath(); ctx.arc(0,0,9,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle=css.muted; ctx.font="10px system-ui,sans-serif"; ctx.fillText("tambor fora de escala · patas e camada em escala", 8, 12);
+  }
+  // status
+  ctx.fillStyle = css.ink; ctx.font = "600 13px system-ui,sans-serif";
+  ctx.fillText(sim.done ? `Concluído: ${st.N} passadas` : `Passada ${Math.min(sim.passNo+1, st.N)} de ${st.N}`, V.x0, 30);
+  ctx.font = "12px system-ui,sans-serif"; ctx.fillStyle = css.muted;
+  ctx.fillText(`espessura atual (centro): ${fmt(colThick(cols[mid],P),1)} cm · penetração da pata: ${fmt(sim.pen,1)} cm`, V.x0, 48);
+}
+function drawBulb(x, tipY){
+  // isóbaras de Boussinesq (carga pontual equivalente P = q·A) para σ que gera 100% e 90% de GC
+  const Pk = P.q*st.Af/1e4; // kN
+  const levels = [[P.s100*1.0, "σ p/ 100%"], [SIG0*Math.pow(P.s100/SIG0, 0.55), "σ p/ ~90%"]];
+  ctx.lineWidth = 1.4;
+  levels.forEach(([sig, lb], k)=>{
+    const zmax = Math.sqrt(3*Pk/(2*Math.PI*sig)); // m
+    ctx.strokeStyle = k ? css.muted : css.accent; ctx.setLineDash(k?[4,3]:[]);
+    ctx.beginPath();
+    for (let side of [1,-1]) for (let j=0;j<=40;j++){
+      const z = zmax*(side>0 ? j/40 : 1-j/40);
+      const r2 = Math.pow(3*Pk*z**3/(2*Math.PI*sig), 0.4) - z*z, r = Math.sqrt(Math.max(0,r2));
+      const px = x + side*r*100*V.S, py = tipY + z*100*V.S;
+      if (j===0 && side>0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = k ? css.muted : css.accent; ctx.font="10px system-ui,sans-serif";
+    ctx.fillText(lb, x + 6, tipY + zmax*100*V.S + 10);
+  });
+}
+
+/* =========================================================
+   5. RESULTADOS
+   ========================================================= */
+function midCol(){ // média das colunas centrais
+  const a = Math.floor(NC*0.3), b = Math.floor(NC*0.7), n = cols[0].rho.length, c = {rho:new Float64Array(n), t0:cols[0].t0};
+  for (let ci=a; ci<b; ci++) for (let i=0;i<n;i++) c.rho[i] += cols[ci].rho[i]/(b-a);
+  return c;
+}
+let curve = [];
+function computeCurve(){ // espessura solta × GC (modelo, com N passadas)
+  const p = params(), req = st.req/100; curve = [];
+  for (let h=5; h<=60; h++){ const c = runCol(h,p,st.N), s = colStats(c,p,req); curve.push({h, bottom:s.bottom, avg:s.avg, thick:s.thick}); }
+  let maxOk = null; for (const c of curve) if (c.bottom >= req - 1e-9) maxOk = c; else break;
+  return maxOk;
+}
+let maxOk = null;
+function updateResults(){
+  const req = st.req/100, live = colStats(midCol(), P, req);
+  const fin = colStats(runCol(st.h, P, st.N), P, req); // resultado final previsto
+  const s = sim.done ? live : fin, lim = LIMIT[st.layer];
+  $("kpis").innerHTML = [
+    ["Camada solta → compactada", `${fmt(st.h,0)} → ${fmt(s.thick,1)} cm`, `limite normativo compactado: ${lim} cm`],
+    ["GC no topo", fmt(s.top*100,1)+"%", "região amassada pelas patas"],
+    ["GC no fundo", fmt(s.bottom*100,1)+"%", s.bottom>=req ? "atende" : "não atende o mínimo de "+fmt(st.req,0)+"%"],
+    ["GC médio da camada", fmt(s.avg*100,1)+"%", "o que um ensaio pela espessura toda mediria"],
+    ["Espessura mal compactada", fmt(s.bad,1)+" cm", fmt(s.bad/s.thick*100,0)+"% da camada abaixo do exigido"],
+    ["Camada solta máxima eficaz", maxOk ? fmt(maxOk.h,0)+" cm" : "< 5 cm", maxOk ? `≈ ${fmt(maxOk.thick,1)} cm compactada, com ${st.N} passadas` : "rolo/solo/umidade inadequados"],
+  ].map(([l,v,sub])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join("");
+
+  // veredito
+  let cls, t, d;
+  const thinLayer = st.h < P.Lf*0.7;
+  if (SOILS[st.soil].sand){ cls="bad"; t="Equipamento inadequado para este solo."; d="Em areia limpa as patas cisalham e revolvem a superfície em vez de compactar. Use rolo liso vibratório ou placa vibratória."; }
+  else if (s.bottom < req && s.thick > lim){ cls="bad"; t=`Camada alta demais: ${fmt(s.bad,1)} cm do fundo ficaram abaixo de ${fmt(st.req,0)}% e a espessura compactada (${fmt(s.thick,1)} cm) passa do limite de ${lim} cm.`; d=`Com este rolo, a camada solta deve ter no máximo ~${maxOk?fmt(maxOk.h,0):"—"} cm. O topo aparenta estar compactado, mas o fundo ficou fofo.`; }
+  else if (s.bottom < req){ cls="bad"; t=`O rolo não alcançou o fundo: ${fmt(s.bad,1)} cm inferiores ficaram abaixo de ${fmt(st.req,0)}%.`; d=`Mesmo dentro do limite normativo, este conjunto rolo/solo/umidade não compacta essa espessura com ${st.N} passadas. Reduza a camada para ~${maxOk?fmt(maxOk.h,0):"—"} cm solta, aumente passadas ou use rolo mais pesado/vibratório.`; }
+  else if (s.thick > lim){ cls="warn"; t=`Compactou no modelo, mas a camada (${fmt(s.thick,1)} cm compactada) excede o limite de ${lim} cm.`; d="A especificação limita a espessura independentemente do equipamento; espessuras maiores só com aterro experimental aprovado pela fiscalização."; }
+  else if (thinLayer){ cls="ok"; t="Camada adequada — mas fina para este rolo."; d="As patas atravessam a camada e penetram na anterior (bom para a ligação entre camadas), porém a produtividade cai e há risco de sobrecompactação/cisalhamento da camada de baixo."; }
+  else { cls="ok"; t="Espessura adequada: a camada inteira atingiu o GC exigido."; d=`Topo ${fmt(s.top*100,1)}%, fundo ${fmt(s.bottom*100,1)}%, espessura compactada ${fmt(s.thick,1)} cm (≤ ${lim} cm).`; }
+  if (Math.abs(st.dw) > 2) d += ` Atenção: umidade ${st.dw>0?"acima":"abaixo"} da faixa w<sub>ót</sub> ± 2% — ${st.dw>0?"solo ‘borrachudo’, poropressão e laminação":"falta água para lubrificar os grãos; densidade máxima não é atingida"}.`;
+  $("verdict").innerHTML = `<div class="verdict ${cls}"><b class="t">${t}</b>${d}<br><small>${sim.done ? "Resultado da simulação." : "Resultado previsto após "+st.N+" passadas — clique em Compactar para ver acontecer."}</small></div>`;
+
+  drawProfile(s); drawThk(); drawNorm(s); drawProbs(s);
+}
+
+function drawProfile(s){
+  const W=520,H=300,m={l:50,r:16,t:14,b:40}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const xmin=0.70, xmax=1.08, ymax=Math.max(10, Math.ceil(s.thick/5)*5);
+  const X=g=>m.l+(g-xmin)/(xmax-xmin)*pw, Y=z=>m.t+z/ymax*ph, req=st.req/100;
+  const col = sim.done ? midCol() : runCol(st.h,P,st.N);
+  let z=0, path="", hits="", fail="";
+  for (let i=0;i<col.rho.length;i++){ const t=sublayerT(col,i,P), g=col.rho[i]/P.rhoMax, gx=X(clamp(g,xmin,xmax));
+    path += (i?"L":"M")+gx.toFixed(1)+","+Y(z).toFixed(1)+"L"+gx.toFixed(1)+","+Y(z+t).toFixed(1);
+    if (g<req) fail += `<rect x="${m.l}" y="${Y(z)}" width="${pw}" height="${Y(z+t)-Y(z)+0.5}" fill="var(--bad-bg)"/>`;
+    hits += `<rect x="${m.l}" y="${Y(z)}" width="${pw}" height="${Math.max(2,Y(z+t)-Y(z))}" fill="transparent" data-tip="Profundidade ${fmt(z,1)}–${fmt(z+t,1)} cm<br>GC = ${fmt(g*100,1)}%"/>`;
+    z+=t; }
+  let g="";
+  for (let v=0.70; v<=1.0801; v+=0.05) g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--line)"/><text x="${X(v)}" y="${H-m.b+16}" text-anchor="middle">${fmt(v*100,0)}</text>`;
+  for (let v=0; v<=ymax; v+=ymax>30?10:5) g+=`<text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  g+=`<text x="${m.l+pw/2}" y="${H-6}" text-anchor="middle">Grau de compactação (%)</text><text transform="translate(12,${m.t+ph/2}) rotate(-90)" text-anchor="middle">Profundidade na camada compactada (cm)</text>`;
+  $("prof").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Perfil de grau de compactação">${fail}${g}
+    <line x1="${X(req)}" x2="${X(req)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="${X(req)+4}" y="${m.t+10}">exigido ${fmt(st.req,0)}%</text>
+    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <text x="${m.l+6}" y="${Y(ymax)-6}">fundo da camada</text>${hits}</svg>`;
+}
+function drawThk(){
+  const W=520,H=300,m={l:46,r:16,t:14,b:40}, pw=W-m.l-m.r, ph=H-m.t-m.b, req=st.req/100;
+  const ymin=0.75, ymax=1.06, X=h=>m.l+(h-5)/55*pw, Y=g=>m.t+(1-(clamp(g,ymin,ymax)-ymin)/(ymax-ymin))*ph;
+  let g="";
+  for (let v=0.75; v<=1.0601; v+=0.05) g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v*100,0)}</text>`;
+  for (let h=10; h<=60; h+=10) g+=`<text x="${X(h)}" y="${H-m.b+16}" text-anchor="middle">${h}</text>`;
+  g+=`<text x="${m.l+pw/2}" y="${H-6}" text-anchor="middle">Espessura da camada solta (cm)</text><text transform="translate(12,${m.t+ph/2}) rotate(-90)" text-anchor="middle">GC (%)</text>`;
+  const okX = maxOk ? X(maxOk.h+0.5) : m.l;
+  g += `<rect x="${okX}" y="${m.t}" width="${W-m.r-okX}" height="${ph}" fill="var(--bad-bg)" opacity=".7"/><text x="${Math.min(okX+6, W-m.r-120)}" y="${m.t+14}" style="fill:var(--bad-ink)">fundo não compacta</text>`;
+  const pb = curve.map((c,i)=>(i?"L":"M")+X(c.h).toFixed(1)+","+Y(c.bottom).toFixed(1)).join("");
+  const pa = curve.map((c,i)=>(i?"L":"M")+X(c.h).toFixed(1)+","+Y(c.avg).toFixed(1)).join("");
+  const cur = curve.find(c=>c.h===Math.round(st.h)) || curve[0];
+  const hits = curve.map(c=>`<rect x="${X(c.h)-4}" y="${m.t}" width="8" height="${ph}" fill="transparent" data-tip="Camada solta ${c.h} cm (≈ ${fmt(c.thick,1)} cm compactada)<br>GC no fundo: ${fmt(c.bottom*100,1)}%<br>GC médio: ${fmt(c.avg*100,1)}%"/>`).join("");
+  $("thk").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="GC em função da espessura da camada">${g}
+    <line x1="${m.l}" x2="${W-m.r}" y1="${Y(req)}" y2="${Y(req)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="${W-m.r-4}" y="${Y(req)-5}" text-anchor="end">exigido ${fmt(st.req,0)}%</text>
+    <path d="${pa}" fill="none" stroke="var(--s2)" stroke-width="2"/>
+    <path d="${pb}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <line x1="${X(cur.h)}" x2="${X(cur.h)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--ink)" stroke-dasharray="2 3"/>
+    <circle cx="${X(cur.h)}" cy="${Y(cur.bottom)}" r="6" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>
+    ${hits}</svg>`;
+  $("thkNote").innerHTML = maxOk
+    ? `Com este rolo, solo e umidade, e ${st.N} passadas, o fundo só atinge ${fmt(st.req,0)}% até <b>${fmt(maxOk.h,0)} cm de camada solta</b> (≈ ${fmt(maxOk.thick,1)} cm compactada). Note que o GC médio cai bem menos que o do fundo: um ensaio que só olha a média ou o topo esconde o problema.`
+    : `Nenhuma espessura atinge ${fmt(st.req,0)}% no fundo com este conjunto — corrija umidade, equipamento ou número de passadas.`;
+}
+function drawNorm(s){
+  const lim = LIMIT[st.layer];
+  $("norm").innerHTML = [
+    `<b>DNIT 108/2009‑ES (Aterros):</b> o corpo do aterro deve ser executado em camadas com espessura compactada de no máximo <b>30 cm</b>; as camadas finais, no máximo <b>20 cm</b>. Sua camada: ${fmt(s.thick,1)} cm compactada → ${s.thick<=lim ? "dentro" : "<b>fora</b>"} do limite de ${lim} cm para ${st.layer==="corpo"?"corpo de aterro":"camada final"}.`,
+    `<b>Grau de compactação:</b> cada camada deve atingir o GC mínimo especificado (em geral 100% da massa específica aparente seca máxima do Proctor na energia definida em projeto; algumas especificações aceitam 95% no corpo do aterro), com umidade na faixa w<sub>ót</sub> ± 2%.`,
+    `<b>Controle camada a camada (NBR 5681 e especificações DNIT):</b> uma camada só é liberada depois de aprovada; a determinação da densidade in situ (frasco de areia, NBR 7185) deve abranger a <b>espessura total</b> da camada. Um furo raso só mede o topo — que é justamente a parte bem compactada.`,
+    `<b>Aterro experimental:</b> espessura de camada e número de passadas para cada par solo × equipamento devem ser definidos em pista experimental antes da produção; não se ajusta “no olho” no meio da obra.`,
+    `<b>Regra prática para pé de carneiro:</b> a camada solta deve ser da ordem do comprimento das patas mais alguns centímetros, para que as patas atinjam o fundo nas primeiras passadas e amassem a camada de baixo para cima.`,
+  ].map(x=>`<li>${x}</li>`).join("");
+}
+function drawProbs(s){
+  const bad = s.bottom < st.req/100;
+  const P_ = [
+    ["Recalques diferenciais", "o fundo fofo continua adensando sob o peso das camadas de cima e do tráfego: afundamentos, trincas e ondulações no pavimento, degraus em encontros de pontes e bueiros."],
+    ["Colapso por umedecimento", "solo pouco compactado e não saturado perde estrutura quando a água chega (chuva, vazamento, subida do lençol) e recalca bruscamente."],
+    ["Camadas ‘sanduíche’ (laminação)", "faixas densas alternadas com faixas fofas criam planos frágeis e caminhos preferenciais de água entre camadas."],
+    ["Infiltração, saturação e piping", "a faixa fofa é mais permeável: a água entra, satura o fundo, reduz a resistência e pode carrear finos (erosão interna)."],
+    ["Instabilidade de taludes", "menor resistência ao cisalhamento no fundo das camadas favorece rupturas ao longo dos planos mal compactados."],
+    ["Perda de suporte (ISC) e deformação permanente", "o subleito/camada final com fundo fofo deforma sob cargas repetidas: trilhas de roda e fadiga precoce do revestimento."],
+    ["Aprovação falsa no controle", "o topo bem compactado aprova no ensaio raso; o defeito só aparece depois, com a obra pronta e o custo de correção muito maior."],
+  ];
+  $("probs").innerHTML = (bad ? `<li class="on" style="list-style:none;margin-left:-18px">Na sua simulação, ${fmt(s.bad,1)} cm do fundo ficaram abaixo do exigido — estes riscos se aplicam:</li>` : `<li style="list-style:none;margin-left:-18px">Sua camada está adequada. Se ela fosse alta demais, estes seriam os riscos:</li>`)
+    + P_.map(([t,d])=>`<li class="${bad?"on":""}"><b>${t}:</b> <span style="font-weight:400">${d}</span></li>`).join("")
+    + `<li style="list-style:none;margin-left:-18px;margin-top:10px"><b>Correção:</b> escarificar/remover a camada até o fundo, reespalhar em espessura menor e recompactar — por isso errar a espessura custa caro.</li>`;
+}
+
+/* =========================================================
+   6. ENTRADAS
+   ========================================================= */
+$("soil").innerHTML = Object.entries(SOILS).map(([k,s])=>`<option value="${k}">${s.nome}</option>`).join("");
+$("roller").innerHTML = Object.entries(ROLLERS).map(([k,s])=>`<option value="${k}">${s.nome}</option>`).join("");
+function fillInputs(){
+  $("h").value = st.h; $("hR").value = st.h; $("layer").value = st.layer; $("req").value = st.req;
+  $("soil").value = st.soil; $("dw").value = st.dw; $("roller").value = st.roller;
+  for (const k of ["Lf","Af","qf","Pl","N"]) $(k).value = st[k];
+  $("vib").checked = st.vib;
+}
+function changed(){
+  P = params(); maxOk = computeCurve();
+  $("hHint").innerHTML = `≈ ${fmt(colThick(runCol(st.h,P,st.N),P),1)} cm após compactar · patas de ${fmt(st.Lf,0)} cm`;
+  resetSim();
+}
+$("h").addEventListener("input", e=>{ const v=parseFloat(e.target.value); if (v>=5 && v<=60){ st.h=v; $("hR").value=v; changed(); } });
+$("hR").addEventListener("input", e=>{ st.h=+e.target.value; $("h").value=st.h; changed(); });
+$("layer").addEventListener("change", e=>{ st.layer=e.target.value; changed(); });
+$("soil").addEventListener("change", e=>{ st.soil=e.target.value; changed(); });
+$("roller").addEventListener("change", e=>{ applyRoller(e.target.value); fillInputs(); changed(); });
+$("vib").addEventListener("change", e=>{ st.vib=e.target.checked; changed(); });
+for (const k of ["req","dw","Lf","Af","qf","Pl","N"]) $(k).addEventListener("input", e=>{ const v=parseFloat(e.target.value); if (isFinite(v)){ st[k]= k==="N" ? clamp(Math.round(v),1,20) : v; changed(); } });
+
+$("bRun").onclick = ()=>{ if (sim.done) resetSim(); sim.running = !sim.running; $("bRun").textContent = sim.running ? "⏸ Pausar" : "▶ Compactar"; };
+$("bEnd").onclick = ()=>{ if (sim.done) resetSim(); finishAll(); updateResults(); };
+$("bReset").onclick = resetSim;
+
+const tip = $("tip");
+document.addEventListener("mousemove", ev=>{ const t = ev.target.closest && ev.target.closest("[data-tip]");
+  if (!t){ tip.style.display="none"; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.display="block";
+  tip.style.left = Math.min(ev.clientX+14, innerWidth-tip.offsetWidth-8)+"px"; tip.style.top = (ev.clientY+14)+"px"; });
+
+/* =========================================================
+   7. LAÇO
+   ========================================================= */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05,(now-last)/1000); last = now;
+  if (sim.running) advance(dt*60*(+$("spd").value));
+  draw();
+  requestAnimationFrame(frame);
+}
+readCss(); drawRamp(); fillInputs(); resize(); changed(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

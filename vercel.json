@@ -5,7 +5,9 @@
   "redirects": [
     { "source": "/homogeneizacao", "destination": "/", "permanent": true },
     { "source": "/granulometria", "destination": "/peneiras", "permanent": true },
-    { "source": "/peneiramento", "destination": "/peneiras", "permanent": true }
+    { "source": "/peneiramento", "destination": "/peneiras", "permanent": true },
+    { "source": "/pe-de-carneiro", "destination": "/rolo", "permanent": true },
+    { "source": "/compactacao", "destination": "/rolo", "permanent": true }
   ],
   "headers": [
     {
