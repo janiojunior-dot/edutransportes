@@ -3,7 +3,9 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/homogeneizacao", "destination": "/", "permanent": true }
+    { "source": "/homogeneizacao", "destination": "/", "permanent": true },
+    { "source": "/granulometria", "destination": "/peneiras", "permanent": true },
+    { "source": "/peneiramento", "destination": "/peneiras", "permanent": true }
   ],
   "headers": [
     {

@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Granulometria e Plasticidade</title>
+<meta name="description" content="Peneiramento interativo, limites de Atterberg, classificação HRB e SUCS e aptidão de solos brasileiros para terraplenagem e pavimentação.">
+<meta name="theme-color" content="#2f6db3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%239a6a3f'/%3E%3Ccircle cx='10' cy='20' r='5' fill='%23e8c79a'/%3E%3Ccircle cx='21' cy='21' r='4' fill='%23d9b27a'/%3E%3Ccircle cx='16' cy='11' r='4.5' fill='%23f1d9b5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#f0ede6; --ink:#1f1d1a; --muted:#6b665e; --line:#dcd6cb;
+  --accent:#2f6db3; --accent-ink:#ffffff; --warn-bg:#fff4dc; --warn-ink:#7a4b00; --bad-bg:#fde7e4; --bad-ink:#8c1d10;
+  --ok-bg:#e6f3e8; --ok-ink:#1f5c2a;
+  --z-grav:#cfc9bf; --z-sg:#ecdcb8; --z-sf:#f4ead3; --z-fin:#e2c9b4;
+  --sim-bg:#eef1f4; --tray:#8b8f96; --mesh:#5d6670; --sel:#2f6db3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141311; --surface:#1d1c1a; --surface-2:#262421; --ink:#ece8e1; --muted:#a39d93; --line:#3a3732;
+    --accent:#6ea6e6; --accent-ink:#0d1622; --warn-bg:#3a2c10; --warn-ink:#f3c873; --bad-bg:#3d1914; --bad-ink:#f3a497;
+    --ok-bg:#16301b; --ok-ink:#9bd6a5;
+    --z-grav:#34322e; --z-sg:#3a3326; --z-sf:#2e2a22; --z-fin:#3a2c24;
+    --sim-bg:#1a1d21; --tray:#7d838b; --mesh:#a7aeb6; --sel:#6ea6e6;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141311; --surface:#1d1c1a; --surface-2:#262421; --ink:#ece8e1; --muted:#a39d93; --line:#3a3732;
+  --accent:#6ea6e6; --accent-ink:#0d1622; --warn-bg:#3a2c10; --warn-ink:#f3c873; --bad-bg:#3d1914; --bad-ink:#f3a497;
+  --ok-bg:#16301b; --ok-ink:#9bd6a5;
+  --z-grav:#34322e; --z-sg:#3a3326; --z-sf:#2e2a22; --z-fin:#3a2c24;
+  --sim-bg:#1a1d21; --tray:#7d838b; --mesh:#a7aeb6; --sel:#6ea6e6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.topbar{border-bottom:1px solid var(--line);background:var(--surface)}
+.topbar-in{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--ink);text-decoration:none}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap}
+.topbar nav a{color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:8px;font-size:.88rem}
+.topbar nav a:hover{background:var(--surface-2);color:var(--ink)}
+.topbar nav a[aria-current=page]{background:var(--surface-2);color:var(--ink);font-weight:600}
+.author{margin-left:auto;font-size:.9rem;font-weight:600;color:var(--ink);white-space:nowrap}
+header{padding:20px 16px 8px;max-width:1320px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+header p{margin:0;color:var(--muted);max-width:860px}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;max-width:1320px;margin:0 auto;padding:12px 16px 40px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card h2{font-size:1rem;margin:0 0 10px}
+.card h3{font-size:.85rem;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.controls{align-self:start;position:sticky;top:12px}
+@media (max-width:980px){.controls{position:static}}
+label.f{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:8px;margin:5px 0;font-size:.9rem}
+label.f span small{color:var(--muted);display:block;font-size:.75rem;line-height:1.2}
+label.c{display:flex;align-items:center;gap:7px;font-size:.88rem;margin:6px 0}
+input[type=number],select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit}
+input:disabled{opacity:.45}
+.hint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.badge{display:inline-block;font-size:.72rem;padding:1px 6px;border-radius:99px;background:var(--warn-bg);color:var(--warn-ink);margin-left:6px;vertical-align:middle}
+.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.simwrap{display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:16px}
+@media (max-width:860px){.simwrap{grid-template-columns:1fr}}
+canvas{width:100%;display:block;border-radius:10px;background:var(--sim-bg);cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:7px 10px;border-radius:8px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sieveinfo h4{margin:0 0 2px;font-size:1.05rem}
+.sieveinfo .op{color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.sieveinfo p{margin:6px 0;font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:3px 8px;border-radius:99px;font:inherit;font-size:.78rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:.78rem;color:var(--muted)}
+.kpi .v{font-size:1.4rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.kpi .s{font-size:.78rem;color:var(--muted)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1100px){.cols2{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.tablewrap{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.legend i.line{height:2px;width:16px;border-radius:0;vertical-align:3px}
+svg text{fill:var(--muted);font-size:11px}
+.verdict{padding:10px 12px;border-radius:10px;font-size:.9rem;margin:8px 0}
+.verdict.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.verdict.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.use{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.use .h{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:600;font-size:.92rem}
+.use .ref{font-size:.74rem;color:var(--muted)}
+.use ul{list-style:none;padding:0;margin:6px 0 0;font-size:.84rem}
+.use li{display:flex;gap:6px;margin:2px 0}
+.tag{font-size:.74rem;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:var(--ok-bg);color:var(--ok-ink)} .tag.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.ico-ok{color:var(--ok-ink);font-weight:700} .ico-bad{color:var(--bad-ink);font-weight:700}
+.recs{margin:0;padding-left:18px}
+.recs li{margin:8px 0;font-size:.9rem}
+.recs b{display:block}
+.atb{position:relative;height:34px;display:flex;border-radius:6px;overflow:hidden;margin:26px 0 22px}
+.atb div{display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--ink)}
+.atb .mk{position:absolute;top:-22px;transform:translateX(-50%);font-size:.75rem;color:var(--ink);white-space:nowrap}
+.atb .mk::after{content:"";position:absolute;left:50%;top:18px;height:38px;border-left:2px solid var(--ink)}
+.note{font-size:.78rem;color:var(--muted);margin-top:8px}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:10;max-width:280px}
+footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.78rem}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">EduTransportes</a>
+  <nav aria-label="Ferramentas">
+    <a href="index.html">Homogeneização</a>
+    <a href="peneiras.html" aria-current="page">Granulometria e plasticidade</a>
+  </nav>
+  <div class="author">Me. Jânio Silva Junior</div>
+</div></div>
+
+<header>
+  <h1>Granulometria, plasticidade e aptidão para terraplenagem</h1>
+  <p>Escolha um solo típico do Brasil (ou informe seu ensaio), agite o jogo de peneiras e veja o que fica retido em cada uma. A ferramenta classifica o solo (HRB/AASHTO e SUCS), interpreta os limites de Atterberg, avalia o uso em aterro e pavimento e sugere correções de campo.</p>
+</header>
+
+<main class="layout">
+  <!-- ===================== ENTRADAS ===================== -->
+  <section class="card controls" aria-label="Dados do solo">
+    <h2>Solo</h2>
+    <select id="soil" aria-label="Solo"></select>
+    <p class="hint" id="soilReg"></p>
+
+    <h3>Granulometria — % passante <span id="edBadge" class="badge" hidden>editado</span></h3>
+    <div id="pInputs"></div>
+
+    <h3>Limites de Atterberg</h3>
+    <label class="c"><input type="checkbox" id="NP"> Não plástico (NP)</label>
+    <label class="f"><span>Limite de liquidez<small>LL (%)</small></span><input type="number" id="LL" min="0" step="1"></label>
+    <label class="f"><span>Limite de plasticidade<small>LP (%)</small></span><input type="number" id="LP" min="0" step="1"></label>
+    <label class="f"><span>Umidade natural<small>w (%)</small></span><input type="number" id="w" min="0" step="1"></label>
+
+    <h3>Suporte e comportamento</h3>
+    <label class="f"><span>ISC / CBR<small>% (energia do ensaio)</small></span><input type="number" id="ISC" min="0" step="1"></label>
+    <label class="f"><span>Expansão<small>% (ensaio ISC)</small></span><input type="number" id="exp" min="0" step="0.1"></label>
+    <label class="c"><input type="checkbox" id="lat"> Comportamento laterítico (MCT: LA, LA', LG')</label>
+    <label class="c"><input type="checkbox" id="org"> Orgânico / turfoso</label>
+  </section>
+
+  <!-- ===================== RESULTADOS ===================== -->
+  <section class="right">
+    <div class="card">
+      <div class="simwrap">
+        <div>
+          <canvas id="cv" aria-label="Jogo de peneiras com partículas do solo"></canvas>
+          <div class="btns">
+            <button class="btn primary" id="bShake">▶ Agitar peneiras</button>
+            <button class="btn" id="bReset">↺ Nova amostra</button>
+          </div>
+        </div>
+        <div>
+          <h2 style="margin-bottom:4px">O que cada peneira significa</h2>
+          <p class="hint" style="margin-top:0">Clique numa peneira no desenho ou abaixo.</p>
+          <div class="chips" id="chips"></div>
+          <div class="sieveinfo" id="sieveInfo"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="cols2">
+      <div class="card">
+        <h2>Curva granulométrica</h2>
+        <div class="legend">
+          <span><i class="line" style="background:var(--accent)"></i>% passante</span>
+          <span><i style="background:var(--z-fin)"></i>Finos (silte + argila)</span>
+          <span><i style="background:var(--z-sf)"></i>Areia fina</span>
+          <span><i style="background:var(--z-sg)"></i>Areia grossa</span>
+          <span><i style="background:var(--z-grav)"></i>Pedregulho</span>
+        </div>
+        <div id="gChart"></div>
+        <div class="tablewrap"><table id="gTable"></table></div>
+      </div>
+      <div class="card">
+        <h2>Plasticidade</h2>
+        <div id="plastVerdict"></div>
+        <div id="atb"></div>
+        <div class="legend">
+          <span><i class="line" style="background:var(--muted)"></i>Linha A: IP = 0,73(LL − 20)</span>
+          <span><i style="background:var(--ink);border-radius:50%"></i>Solo analisado</span>
+        </div>
+        <div id="cChart"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Aptidão para terraplenagem e pavimentação</h2>
+      <div class="uses" id="uses"></div>
+      <p class="note">Critérios de referência das especificações DNIT (aterros 108/2009, sub-base 139/2010, base 141/2010; base de solo laterítico 098/2007). Confira sempre a revisão vigente e o projeto — o ISC deve ser obtido na energia de compactação exigida para cada camada.</p>
+    </div>
+
+    <div class="card">
+      <h2>O que ajustar em campo</h2>
+      <ol class="recs" id="recs"></ol>
+    </div>
+  </section>
+</main>
+<footer>Valores dos solos são típicos de literatura técnica brasileira, para fins didáticos. Para projeto, use ensaios do material da jazida (NBR 7181, NBR 6459, NBR 7180, NBR 9895).</footer>
+<div id="tip"></div>
+
+<script>
+/* =========================================================
+   1. PENEIRAS (série usual DNIT/ABNT)
+   ========================================================= */
+const SIEVES = [
+  {n:'2"',     d:50.8, t:"Pedregulho grosso / pedras",
+   m:"Abertura máxima usual no ensaio de solos. O que fica aqui são pedras: elas controlam o diâmetro máximo do material. Em camadas compactadas, pedras maiores que cerca de 2/3 da espessura da camada impedem a compactação uniforme e devem ser removidas (catação/britagem)."},
+  {n:'1"',     d:25.4, t:"Pedregulho grosso",
+   m:"Usada nas faixas granulométricas de base e sub-base. O retido indica o esqueleto pétreo do material: em excesso, a mistura fica ‘aberta’ (muitos vazios, segrega no transporte); em falta, perde atrito interno."},
+  {n:'3/8"',   d:9.5,  t:"Pedregulho médio / fino",
+   m:"Controla a continuidade da graduação entre pedregulho e areia. Saltos aqui indicam granulometria descontínua, que compacta mal e pede correção com outro material."},
+  {n:'Nº 4',   d:4.8,  t:"Limite pedregulho × areia (SUCS)",
+   m:"Na classificação SUCS, o retido na Nº 4 é pedregulho e o passante é areia/finos (decide G ou S). Também separa a fração graúda nos ensaios de compactação e ISC."},
+  {n:'Nº 10',  d:2.0,  t:"Limite pedregulho × areia (ABNT / HRB)",
+   m:"Na ABNT e na HRB/AASHTO, 2,0 mm separa pedregulho de areia. O passante na Nº 10 entra direto na classificação HRB (ex.: A‑1‑a exige ≤ 50%)."},
+  {n:'Nº 40',  d:0.42, t:"Areia grossa × areia fina",
+   m:"Separa areia grossa de areia fina. É a fração passante na Nº 40 que vai para os ensaios de LL e LP: a plasticidade medida é a dos grãos menores que 0,42 mm. Usada nos critérios A‑1 e A‑3 da HRB."},
+  {n:'Nº 200', d:0.075,t:"Areia × finos (silte + argila)",
+   m:"A peneira mais importante. O passante são os finos, que comandam plasticidade, sensibilidade à água, drenagem e expansão. HRB: ≤ 35% passante → material granular; SUCS: ≥ 50% → solo fino. Ensaio feito por lavagem."},
+  {n:'Fundo',  d:0,    t:"Finos: silte e argila",
+   m:"Material menor que 0,075 mm. A separação entre silte (0,002–0,06 mm) e argila (< 0,002 mm) só é possível por sedimentação (NBR 7181). Pouco fino = solo drenante e sem coesão; muito fino = solo coesivo, sensível à umidade."},
+];
+
+/* =========================================================
+   2. SOLOS COMUNS NO BRASIL (valores típicos)
+   P = % passante em 2", 1", 3/8", Nº4, Nº10, Nº40, Nº200
+   ========================================================= */
+const SOILS = {
+  picarra: {nome:"Cascalho laterítico (piçarra)", reg:"Centro‑Oeste, Norte e Nordeste. Jazida clássica de sub-base e base de baixo custo.",
+    P:[100,92,70,52,40,28,18], LL:32, LP:21, NP:false, w:9, ISC:60, exp:0.2, lat:true, org:false, col:[14,60,38]},
+  areiaLat:{nome:"Areia argilosa laterítica (LA')", reg:"Interior de SP, PR, MS, GO (arenitos). Muito usada em bases de solo arenoso fino laterítico (SAFL).",
+    P:[100,100,100,99,98,80,32], LL:26, LP:18, NP:false, w:10, ISC:30, exp:0.1, lat:true, org:false, col:[18,55,50]},
+  argPorosa:{nome:"Argila laterítica porosa (latossolo)", reg:"Planalto Central (Brasília, GO, MG). Laterítica e colapsível no estado natural: perde volume ao ser encharcada sob carga.",
+    P:[100,100,100,100,99,92,70], LL:48, LP:30, NP:false, w:22, ISC:12, exp:0.3, lat:true, org:false, col:[8,55,34]},
+  saprol:  {nome:"Solo saprolítico siltoso (residual de gnaisse)", reg:"Serra do Mar e Sudeste/Sul. Micáceo, erodível e expansivo; não laterítico.",
+    P:[100,100,98,96,92,75,48], LL:45, LP:32, NP:false, w:20, ISC:6, exp:2.5, lat:false, org:false, col:[34,30,58]},
+  massape: {nome:"Massapê (argila expansiva)", reg:"Recôncavo Baiano e áreas de folhelho no NE. Argila montmorilonítica muito expansiva.",
+    P:[100,100,100,100,100,97,88], LL:75, LP:27, NP:false, w:35, ISC:3, exp:8, lat:false, org:false, col:[25,15,24]},
+  argMole: {nome:"Argila orgânica mole (várzea/baixada)", reg:"Baixada Santista, Baixada Fluminense, Recife, várzeas da Amazônia. Altíssima umidade e compressibilidade.",
+    P:[100,100,100,100,100,98,92], LL:95, LP:45, NP:false, w:120, ISC:1, exp:3, lat:false, org:true, col:[30,10,20]},
+  areiaDuna:{nome:"Areia de duna / praia", reg:"Litoral do NE e do Sul. Areia quartzosa uniforme, limpa e não plástica.",
+    P:[100,100,100,100,99,60,3], LL:0, LP:0, NP:true, w:5, ISC:15, exp:0, lat:false, org:false, col:[42,55,74]},
+  cascRio: {nome:"Cascalho de rio (seixo rolado)", reg:"Leitos e terraços de rios em todo o país. Granular, limpo, não plástico.",
+    P:[100,85,55,38,28,12,4], LL:0, LP:0, NP:true, w:4, ISC:70, exp:0, lat:false, org:false, col:[30,10,56]},
+};
+
+/* =========================================================
+   3. ESTADO / UTIL
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const fmt = (x,d=1) => (x==null||!isFinite(x)) ? "—" : x.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const st = {};
+function loadSoil(k){ const s=SOILS[k]; Object.assign(st, JSON.parse(JSON.stringify(s)), {key:k, edited:false}); }
+loadSoil("picarra");
+
+/* =========================================================
+   4. CLASSIFICAÇÕES
+   ========================================================= */
+// curva: pontos (d, %passante) em ordem decrescente de d
+function curvePts(P){ return [[76.2,100], ...SIEVES.slice(0,7).map((s,i)=>[s.d, P[i]])]; }
+function passingAt(d, P){ // interpolação log-linear
+  const pts = curvePts(P);
+  if (d >= 76.2) return 100;
+  for (let i=0;i<pts.length-1;i++){ const [d1,p1]=pts[i], [d2,p2]=pts[i+1];
+    if (d<=d1 && d>=d2){ const t=(Math.log(d)-Math.log(d2))/(Math.log(d1)-Math.log(d2)); return p2 + t*(p1-p2); } }
+  // abaixo de 0,075 mm: extrapolação suave só para desenhar partículas
+  return P[6]*Math.pow(d/0.075, 0.55);
+}
+function diamAt(pct, P){ // inverso: diâmetro para um % passante
+  const pts = curvePts(P);
+  if (pct <= P[6]) return 0.075*Math.pow(Math.max(pct,1e-6)/Math.max(P[6],1e-6), 1/0.55);
+  for (let i=0;i<pts.length-1;i++){ const [d1,p1]=pts[i], [d2,p2]=pts[i+1];
+    if (pct<=p1 && pct>=p2){ if (p1===p2) return d2; const t=(pct-p2)/(p1-p2); return Math.exp(Math.log(d2)+t*(Math.log(d1)-Math.log(d2))); } }
+  return 76.2;
+}
+const Dx = (x,P) => x < P[6] ? null : diamAt(x,P);
+
+function classify(){
+  const P = st.P, F=P[6], P10=P[4], P40=P[5], P4=P[3];
+  const NP = st.NP || st.LP >= st.LL;
+  const LL = NP ? 0 : st.LL, IP = NP ? 0 : st.LL - st.LP;
+  const D10=Dx(10,P), D30=Dx(30,P), D60=Dx(60,P);
+  const Cu = D10&&D60 ? D60/D10 : null, Cc = D10&&D30&&D60 ? D30*D30/(D10*D60) : null;
+  const aLine = 0.73*(LL-20);
+
+  // ---- SUCS ----
+  const finesType = () => {
+    if (NP || IP < 4 || IP < aLine) return "M";
+    if (IP > 7 && IP >= aLine) return "C";
+    return "CM";
+  };
+  let sucs, sucsNome;
+  if (F >= 50){
+    if (st.org) { sucs = LL<50 ? "OL" : "OH"; sucsNome = "solo orgânico de " + (LL<50?"baixa":"alta") + " compressibilidade"; }
+    else if (LL < 50){
+      if (!NP && IP > 7 && IP >= aLine){ sucs="CL"; sucsNome="argila de baixa compressibilidade"; }
+      else if (!NP && IP >= 4 && IP <= 7 && IP >= aLine){ sucs="CL-ML"; sucsNome="argila siltosa"; }
+      else { sucs="ML"; sucsNome="silte de baixa compressibilidade"; }
+    } else {
+      if (IP >= aLine){ sucs="CH"; sucsNome="argila de alta compressibilidade"; }
+      else { sucs="MH"; sucsNome="silte de alta compressibilidade"; }
+    }
+  } else {
+    const gravel = 100-P4, sand = P4-F, G = gravel > sand;
+    const L = G ? "G" : "S";
+    const well = Cu!=null && Cc!=null && (G ? Cu>=4 : Cu>=6) && Cc>=1 && Cc<=3;
+    const ft = finesType(), fl = ft==="CM" ? "C-"+L+"M" : ft;
+    if (F < 5){ sucs = L+(well?"W":"P"); }
+    else if (F > 12){ sucs = ft==="CM" ? L+"C-"+L+"M" : L+ft; }
+    else { sucs = L+(well?"W":"P")+"-"+L+(ft==="CM"?"C":ft); }
+    const base = G ? "pedregulho" : "areia";
+    sucsNome = base + (F<5 ? (well?" bem graduad"+(G?"o":"a"):" mal graduad"+(G?"o":"a")) : F>12 ? (ft==="M"?" siltos"+(G?"o":"a"):ft==="C"?" argilos"+(G?"o":"a"):" silto-argilos"+(G?"o":"a")) : " com finos");
+  }
+
+  // ---- HRB / AASHTO ----
+  let hrb, IG = 0;
+  if (F <= 35){
+    if (P10<=50 && P40<=30 && F<=15 && IP<=6) hrb="A-1-a";
+    else if (P40<=50 && F<=25 && IP<=6) hrb="A-1-b";
+    else if (P40>=51 && F<=10 && NP) hrb="A-3";
+    else if (LL<=40 && IP<=10) hrb="A-2-4";
+    else if (LL>40 && IP<=10) hrb="A-2-5";
+    else if (LL<=40) hrb="A-2-6";
+    else hrb="A-2-7";
+    if (hrb==="A-2-6"||hrb==="A-2-7") IG = 0.01*clamp(F-15,0,40)*clamp(IP-10,0,20);
+  } else {
+    if (LL<=40 && IP<=10) hrb="A-4"; else if (LL>40 && IP<=10) hrb="A-5"; else if (LL<=40) hrb="A-6";
+    else hrb = IP <= LL-30 ? "A-7-5" : "A-7-6";
+    IG = clamp(F-35,0,40)*(0.2+0.005*clamp(LL-40,0,20)) + 0.01*clamp(F-15,0,40)*clamp(IP-10,0,20);
+  }
+  IG = Math.max(0, Math.round(IG));
+  const hrbComp = {"A-1-a":"excelente a bom","A-1-b":"excelente a bom","A-3":"excelente a bom","A-2-4":"excelente a bom","A-2-5":"excelente a bom","A-2-6":"excelente a bom","A-2-7":"excelente a bom","A-4":"sofrível a mau","A-5":"sofrível a mau","A-6":"sofrível a mau","A-7-5":"sofrível a mau","A-7-6":"sofrível a mau"}[hrb];
+
+  const plast = NP ? "Não plástico" : IP<=7 ? "Fracamente plástico" : IP<=15 ? "Medianamente plástico" : "Altamente plástico";
+  const IC = NP ? null : (st.LL - st.w)/IP;
+  const cons = IC==null ? "—" : IC<0 ? "líquida" : IC<0.5 ? "mole" : IC<0.75 ? "média" : IC<=1 ? "rija" : "dura";
+  return {P,F,P10,P40,P4,NP,LL,IP,D10,D30,D60,Cu,Cc,aLine,sucs,sucsNome,hrb,IG,hrbComp,plast,IC,cons,
+          grav:100-P[4], sg:P[4]-P[5], sf:P[5]-P[6]};
+}
+
+/* =========================================================
+   5. RENDER
+   ========================================================= */
+let C = {};
+function render(){
+  C = classify();
+  $("kpis").innerHTML = [
+    ["Classificação HRB / AASHTO", `${C.hrb} <small style="font-size:.9rem">(IG ${C.IG})</small>`, `subleito ${C.hrbComp}`],
+    ["Classificação SUCS", C.sucs, C.sucsNome],
+    ["Plasticidade", C.NP ? "NP" : "IP "+fmt(C.IP,0)+"%", C.plast],
+    ["Frações (ABNT/DNIT)", `${fmt(C.grav,0)} · ${fmt(C.sg+C.sf,0)} · ${fmt(C.F,0)}`, "% pedregulho · areia · finos"],
+    ["Graduação", C.Cu ? "Cu "+fmt(C.Cu,1) : "Cu —", C.Cc ? "Cc "+fmt(C.Cc,2)+(C.Cu>=4&&C.Cc>=1&&C.Cc<=3?" · bem graduado":" · mal graduado/uniforme") : "D10 < 0,075 mm (precisa sedimentação)"],
+  ].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  drawGranChart(); drawGranTable(); drawPlast(); drawUses(); drawRecs(); renderSieveInfo();
+}
+
+/* ---- curva granulométrica ---- */
+function drawGranChart(){
+  const W=560,H=290,m={l:46,r:14,t:12,b:44}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const lmin=Math.log10(0.05), lmax=Math.log10(100);
+  const X = d => m.l + (Math.log10(d)-lmin)/(lmax-lmin)*pw, Y = p => m.t + (1-p/100)*ph;
+  const zones = [[0.05,0.075,"--z-fin"],[0.075,0.42,"--z-sf"],[0.42,2.0,"--z-sg"],[2.0,100,"--z-grav"]];
+  let g = zones.map(([a,b,c])=>`<rect x="${X(a)}" y="${m.t}" width="${X(b)-X(a)}" height="${ph}" fill="var(${c})" opacity=".55"/>`).join("");
+  for (let p=0;p<=100;p+=20) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(p)+4}" text-anchor="end">${p}</text>`;
+  SIEVES.slice(0,7).forEach(s=>{ g += `<line x1="${X(s.d)}" x2="${X(s.d)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${X(s.d)}" y="${H-m.b+14}" text-anchor="middle">${s.n.replace("Nº ","#")}</text>`; });
+  [0.1,1,10,100].forEach(d=> g+=`<text x="${X(d)}" y="${H-m.b+28}" text-anchor="middle">${String(d).replace(".",",")}</text>`);
+  g += `<text x="${m.l+pw/2}" y="${H-4}" text-anchor="middle">Diâmetro (mm, escala log)</text><text transform="translate(12,${m.t+ph/2}) rotate(-90)" text-anchor="middle">% passante</text>`;
+  const pts = curvePts(C.P).filter(p=>p[0]<=100);
+  const path = pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
+  let dm = "";
+  [["D10",C.D10,10],["D30",C.D30,30],["D60",C.D60,60]].forEach(([n,d,p])=>{ if(d) dm += `<line x1="${m.l}" x2="${X(d)}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--muted)" stroke-dasharray="3 3"/><line x1="${X(d)}" x2="${X(d)}" y1="${Y(p)}" y2="${m.t+ph}" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="${X(d)+4}" y="${Y(p)-4}">${n}=${fmt(d,d<1?3:1)}</text>`; });
+  const dots = SIEVES.slice(0,7).map((s,i)=>`<circle cx="${X(s.d)}" cy="${Y(C.P[i])}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><circle cx="${X(s.d)}" cy="${Y(C.P[i])}" r="12" fill="transparent" data-tip="<b>${s.n}</b> (${fmt(s.d,s.d<1?3:1)} mm)<br>Passante: ${fmt(C.P[i],1)}%<br>Retido acumulado: ${fmt(100-C.P[i],1)}%"/>`).join("");
+  $("gChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Curva granulométrica">${g}<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}" stroke="var(--muted)"/>${dm}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2"/>${dots}</svg>`;
+}
+function drawGranTable(){
+  const P = C.P; let prev = 100;
+  const rows = SIEVES.map((s,i)=>{ const pass = i<7 ? P[i] : 0, ret = prev - pass; prev = pass;
+    return `<tr><td>${s.n}</td><td>${s.d?fmt(s.d,s.d<1?3:1):"—"}</td><td>${fmt(ret,1)}</td><td>${fmt(100-pass,1)}</td><td>${i<7?fmt(pass,1):"—"}</td><td id="simR${i}">—</td></tr>`; });
+  $("gTable").innerHTML = `<thead><tr><th>Peneira</th><th>mm</th><th>Retido %</th><th>Retido acum. %</th><th>Passante %</th><th>Simulado retido %</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+}
+
+/* ---- plasticidade ---- */
+function drawPlast(){
+  let v;
+  if (C.NP) v = ["warn", `<b>Não plástico.</b> Sem coesão: drena bem e varia pouco de volume com a água — bom para corpo de aterro e camadas drenantes. Em compensação erode com facilidade, desmorona em taludes e, seco, ‘solta’ sob o tráfego. Para base/sub-base precisa de um pouco de finos ou de um ligante.`];
+  else if (C.IP <= 7) v = ["ok", `<b>Fracamente plástico (IP ${fmt(C.IP,0)}%).</b> Bom para terraplenagem: os finos funcionam como ligante, dão coesão e travam os grãos, sem grande sensibilidade à água. Faixa desejável para bases e sub-bases granulares.`];
+  else if (C.IP <= 15) v = st.lat
+    ? ["ok", `<b>Medianamente plástico (IP ${fmt(C.IP,0)}%), mas laterítico.</b> A cimentação por óxidos de ferro e alumínio reduz expansão e perda de resistência ao umedecer: o desempenho é melhor do que o LL e o IP sugerem — por isso os lateríticos são avaliados pela metodologia MCT.`]
+    : ["warn", `<b>Medianamente plástico (IP ${fmt(C.IP,0)}%).</b> Aceitável em corpo de aterro, mas sensível à umidade: perde suporte quando molhado e fica difícil de compactar em período chuvoso. Em camadas de pavimento costuma exigir estabilização.`];
+  else v = st.lat
+    ? ["warn", `<b>Altamente plástico (IP ${fmt(C.IP,0)}%), porém laterítico.</b> Verifique expansão e ISC: pode ser útil em aterro e camada final, raramente em base sem correção.`]
+    : ["bad", `<b>Altamente plástico (IP ${fmt(C.IP,0)}%) — ruim para terraplenagem.</b> Grande variação de volume (incha na chuva, trinca na seca), baixo suporte quando úmido, difícil de secar, de compactar e de trafegar. Normalmente só serve para o núcleo de aterros, confinado, ou após estabilização.`];
+  let cons = "";
+  if (!C.NP) cons = `<br>Consistência no campo: IC = (LL − w)/IP = <b>${fmt(C.IC,2)}</b> → <b>${C.cons}</b>.`;
+  $("plastVerdict").innerHTML = `<div class="verdict ${v[0]}">${v[1]}${cons}</div>`;
+
+  // barra de estados de Atterberg
+  if (C.NP){ $("atb").innerHTML = `<p class="hint">Solo NP: não há faixa plástica — passa de sólido a ‘líquido’ (sem resistência) quase sem transição.</p>`; }
+  else {
+    const max = Math.max(st.LL*1.35, st.w*1.1, 10), pc = x => clamp(x/max*100,0,100);
+    $("atb").innerHTML = `<div class="atb">
+      <div style="width:${pc(st.LP)}%;background:var(--z-grav)" data-tip="w < LP: estado semissólido/sólido — quebradiço">semissólido</div>
+      <div style="width:${pc(st.LL)-pc(st.LP)}%;background:var(--z-sg)" data-tip="LP ≤ w ≤ LL: estado plástico — moldável">plástico</div>
+      <div style="flex:1;background:var(--z-fin)" data-tip="w > LL: estado líquido — sem resistência">líquido</div>
+      <span class="mk" style="left:${pc(st.LP)}%">LP ${fmt(st.LP,0)}</span>
+      <span class="mk" style="left:${pc(st.LL)}%">LL ${fmt(st.LL,0)}</span>
+      <span class="mk" style="left:${pc(st.w)}%;top:40px">w = ${fmt(st.w,0)}%</span>
+    </div>`;
+  }
+  // carta de plasticidade de Casagrande
+  const W=520,H=280,m={l:44,r:14,t:12,b:40}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const xmax = Math.max(100, Math.ceil((st.LL+10)/10)*10), ymax = Math.max(60, Math.ceil((C.IP+10)/10)*10);
+  const X = v => m.l + v/xmax*pw, Y = v => m.t + (1-v/ymax)*ph;
+  let g = "";
+  for (let v=0; v<=ymax; v+=10) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for (let v=0; v<=xmax; v+=20) g += `<text x="${X(v)}" y="${H-m.b+16}" text-anchor="middle">${v}</text>`;
+  g += `<text x="${m.l+pw/2}" y="${H-6}" text-anchor="middle">Limite de liquidez LL (%)</text><text transform="translate(12,${m.t+ph/2}) rotate(-90)" text-anchor="middle">Índice de plasticidade IP (%)</text>`;
+  g += `<polygon points="${X(4/0.73+20)},${Y(4)} ${X(7/0.73+20)},${Y(7)} ${X(7/0.73+20)},${Y(7)} ${X(7/0.9+8)},${Y(7)} ${X(4/0.9+8)},${Y(4)}" fill="var(--z-sg)" opacity=".8"/>`;
+  g += `<line x1="${X(50)}" x2="${X(50)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
+  g += `<line x1="${X(20)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(0.73*(xmax-20))}" stroke="var(--muted)" stroke-width="1.5"/>`;
+  g += `<text x="${X(xmax)-4}" y="${Y(0.73*(xmax-20))+14}" text-anchor="end">linha A</text>`;
+  g += `<text x="${X(35)}" y="${Y(0.73*15+12)}" text-anchor="middle">CL</text><text x="${X(75)}" y="${Y(0.73*55+12)}" text-anchor="middle">CH</text>`;
+  g += `<text x="${X(38)}" y="${Y(3)}" text-anchor="middle">ML / OL</text><text x="${X(78)}" y="${Y(0.73*58-16)}" text-anchor="middle">MH / OH</text>`;
+  const pt = C.NP ? "" : `<circle cx="${X(st.LL)}" cy="${Y(C.IP)}" r="6" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/><circle cx="${X(st.LL)}" cy="${Y(C.IP)}" r="14" fill="transparent" data-tip="<b>${SOILS[st.key]?.nome||"Solo"}</b><br>LL ${fmt(st.LL,0)}% · IP ${fmt(C.IP,0)}%<br>Linha A em LL: IP = ${fmt(C.aLine,1)}%"/><text x="${X(st.LL)+10}" y="${Y(C.IP)-8}" style="fill:var(--ink)">LL ${fmt(st.LL,0)} · IP ${fmt(C.IP,0)}</text>`;
+  $("cChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Carta de plasticidade de Casagrande"><defs><clipPath id="cc"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs><g clip-path="url(#cc)">${g}</g><line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}" stroke="var(--muted)"/>${pt}${C.NP?`<text x="${m.l+pw/2}" y="${m.t+ph/2}" text-anchor="middle" style="fill:var(--ink)">Solo não plástico — não se aplica</text>`:""}</svg>`;
+}
+
+/* ---- aptidão ---- */
+function drawUses(){
+  const isc=st.ISC, ex=st.exp, org=st.org, lat=st.lat;
+  const U = [
+    {n:"Corpo de aterro", ref:"DNIT 108/2009‑ES", c:[["ISC ≥ 2%", isc>=2],["Expansão ≤ 4%", ex<=4],["Sem matéria orgânica/turfa", !org]]},
+    {n:"Camada final de aterro", ref:"DNIT 108/2009‑ES", c:[["ISC ≥ 6%", isc>=6],["Expansão ≤ 2%", ex<=2],["Sem matéria orgânica/turfa", !org]]},
+    {n:"Sub-base", ref:"DNIT 139/2010‑ES", c:[["ISC ≥ 20%", isc>=20],["IG = 0", C.IG===0],["Expansão ≤ 1%", ex<=1]]},
+    lat ? {n:"Base (solo laterítico)", ref:"DNIT 098/2007‑ES", c:[["ISC ≥ 60%", isc>=60],["Expansão ≤ 0,5%", ex<=0.5],["LL ≤ 40%", C.NP||st.LL<=40],["IP ≤ 15%", C.IP<=15]]}
+        : {n:"Base granular", ref:"DNIT 141/2010‑ES", c:[["ISC ≥ 80%", isc>=80],["Expansão ≤ 0,5%", ex<=0.5],["LL ≤ 25%", C.NP||st.LL<=25],["IP ≤ 6%", C.IP<=6],["P200 ≤ 2/3 de P40", C.F <= C.P40*2/3]]},
+  ];
+  $("uses").innerHTML = U.map(u=>{ const ok = u.c.every(x=>x[1]);
+    return `<div class="use"><div class="h">${u.n}<span class="tag ${ok?"ok":"bad"}">${ok?"✓ Atende":"✕ Não atende"}</span></div><div class="ref">${u.ref}</div>
+      <ul>${u.c.map(([t,o])=>`<li><span class="${o?"ico-ok":"ico-bad"}">${o?"✓":"✕"}</span>${t}</li>`).join("")}</ul></div>`; }).join("");
+  C.uses = U.map(u=>u.c.every(x=>x[1]));
+}
+
+/* ---- recomendações de campo ---- */
+function drawRecs(){
+  const R = [], isc=st.ISC, ex=st.exp;
+  const coarse = C.F < 50;
+  if (st.org) R.push(["Não utilizar como material de aterro.","Solo mole orgânico deve ser removido e substituído (bota-fora). Se estiver na fundação do aterro: remoção parcial/total, drenos verticais com sobrecarga temporária, aterro construído em etapas, reforço com geossintéticos ou colunas de brita, e monitoramento de recalques."]);
+  if (!C.NP && C.IP > 15 && !st.lat && !st.org) R.push(["Estabilizar com cal hidratada.","Tipicamente 2–6% em massa: a cal flocula a argila, reduz IP e expansão e aumenta o ISC. Misturar, deixar maturar 24–72 h e recompactar."]);
+  if (ex > 2 && !st.org) R.push(["Controlar a expansão.","Usar só no núcleo do aterro, confinado e coberto por camada não expansiva; compactar no ramo úmido (w ≥ w<sub>ót</sub>); proteger da secagem/molhagem cíclica; ou tratar com cal."]);
+  if (isc < 6 && !st.org) R.push(["Suporte insuficiente para a camada final.","Substituir os 60 cm superiores por solo selecionado (ISC ≥ 6%), elevar a energia de compactação ou prever reforço do subleito no projeto de pavimento."]);
+  if (C.NP && C.F < 10) R.push(["Dar coesão à areia/cascalho limpo.","Correção granulométrica com solo argiloso, de preferência laterítico (ex.: 20–40%), ou solo‑cimento (5–10% de cimento). Confinar lateralmente e proteger taludes contra erosão: drenagem superficial e cobertura vegetal."]);
+  if (coarse && C.Cu!=null && C.Cu < 4) R.push(["Corrigir a graduação uniforme.","Misturar com material de outra faixa (areia + pedrisco, solo‑brita) para preencher os vazios e aumentar o atrito e a densidade."]);
+  if ((C.sucs.startsWith("ML")||C.sucs.startsWith("MH")||C.sucs.includes("SM")) && !st.lat && !st.org) R.push(["Solo siltoso/saprolítico: proteger da água.","Muito erodível e sensível à umidade. Estabilização com cimento (3–8%) ou mistura com laterita; drenagem eficiente; revestimento vegetal imediato dos taludes."]);
+  if (st.key==="argPorosa") R.push(["Tratar a colapsibilidade da fundação.","Argila porosa colapsa ao ser encharcada sob carga: escarificar e recompactar a fundação do aterro, garantir drenagem e evitar infiltração concentrada."]);
+  if (!C.NP && C.IC!=null && C.IC < 0.75 && !st.org) R.push(["Umidade de campo alta.","Aerar: gradear e revolver o material em dias secos até chegar perto da umidade ótima; ou misturar com material mais seco. Não compactar com o solo ‘borrachudo’."]);
+  if (C.NP && st.w < 6) R.push(["Umidade baixa para compactar.","Irrigar com caminhão‑pipa e homogeneizar com grade/motoniveladora até a umidade ótima ± 2%."]);
+  if (C.uses && !C.uses[3] && C.uses[2] && coarse) R.push(["Para usar como base.","Solo‑brita (adicionar 30–50% de brita) ou estabilização com cimento para elevar o ISC; ajustar a curva às faixas granulométricas da especificação."]);
+  if (st.lat) R.push(["Avaliar pela metodologia MCT.","Por ser laterítico, classifique pela MCT (Nogami & Villibor): solos LA, LA' e LG' costumam ter ótimo desempenho em bases e sub-bases de baixo custo mesmo com LL/IP acima dos limites tradicionais."]);
+  R.push(["Sempre: controle de compactação.","Compactar na umidade ótima ± 2%, em camadas de espessura compatível com o equipamento, e verificar grau de compactação e umidade em campo (frasco de areia, speedy) conforme a especificação."]);
+  $("recs").innerHTML = R.map(([t,d])=>`<li><b>${t}</b>${d}</li>`).join("");
+}
+
+/* ---- informação da peneira ---- */
+let selSieve = 6;
+function renderSieveInfo(){
+  const s = SIEVES[selSieve], i = selSieve;
+  $("chips").innerHTML = SIEVES.map((x,k)=>`<button class="chip" data-k="${k}" aria-pressed="${k===i}">${x.n}</button>`).join("");
+  const P = C.P, pass = i<7 ? P[i] : 0, ret = (i===0 ? 100 : P[i-1]) - pass;
+  $("sieveInfo").innerHTML = `<h4>${s.n} — ${s.t}</h4><div class="op">${s.d ? "Abertura "+fmt(s.d, s.d<1?3:1)+" mm" : "Recipiente sem malha"}</div>
+    <p>${s.m}</p>
+    <p><b>Neste solo:</b> retido ${fmt(ret,1)}%${i<7 ? ` · passante ${fmt(pass,1)}%` : ""}.</p>`;
+}
+$("chips").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; selSieve=+b.dataset.k; renderSieveInfo(); });
+
+/* =========================================================
+   6. ENTRADAS
+   ========================================================= */
+$("soil").innerHTML = Object.entries(SOILS).map(([k,s])=>`<option value="${k}">${s.nome}</option>`).join("");
+$("pInputs").innerHTML = SIEVES.slice(0,7).map((s,i)=>`<label class="f"><span>${s.n}<small>${fmt(s.d,s.d<1?3:1)} mm</small></span><input type="number" min="0" max="100" step="1" data-i="${i}"></label>`).join("");
+function fillInputs(){
+  $("soil").value = st.key; $("soilReg").textContent = SOILS[st.key].reg;
+  $("pInputs").querySelectorAll("input").forEach(el=>el.value = st.P[+el.dataset.i]);
+  for (const k of ["LL","LP","w","ISC","exp"]) $(k).value = st[k];
+  $("NP").checked = st.NP; $("lat").checked = st.lat; $("org").checked = st.org;
+  $("LL").disabled = $("LP").disabled = st.NP; $("edBadge").hidden = !st.edited;
+}
+function edited(){ st.edited = true; $("edBadge").hidden = false; }
+$("soil").addEventListener("change", e=>{ loadSoil(e.target.value); fillInputs(); render(); resetSample(); });
+$("pInputs").addEventListener("input", e=>{ const i=+e.target.dataset.i, v=parseFloat(e.target.value); if(!isFinite(v)) return;
+  st.P[i] = clamp(v,0,100);
+  // garante curva não crescente (peneiras menores não podem passar mais)
+  for (let k=i+1;k<7;k++) if (st.P[k] > st.P[i]) { st.P[k] = st.P[i]; }
+  for (let k=i-1;k>=0;k--) if (st.P[k] < st.P[i]) { st.P[k] = st.P[i]; }
+  $("pInputs").querySelectorAll("input").forEach(el=>{ if (+el.dataset.i!==i) el.value = st.P[+el.dataset.i]; });
+  edited(); render(); scheduleSample(); });
+for (const k of ["LL","LP","w","ISC","exp"]) $(k).addEventListener("input", e=>{ const v=parseFloat(e.target.value); if (isFinite(v)&&v>=0){ st[k]=v; edited(); render(); } });
+for (const k of ["NP","lat","org"]) $(k).addEventListener("change", e=>{ st[k]=e.target.checked; if(k==="NP") $("LL").disabled=$("LP").disabled=st.NP; edited(); render(); });
+
+/* tooltip */
+const tip = $("tip");
+document.addEventListener("mousemove", ev=>{ const t = ev.target.closest && ev.target.closest("[data-tip]");
+  if (!t){ tip.style.display="none"; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.display="block";
+  tip.style.left = Math.min(ev.clientX+14, innerWidth-tip.offsetWidth-8)+"px"; tip.style.top = (ev.clientY+14)+"px"; });
+
+/* =========================================================
+   7. SIMULAÇÃO DO PENEIRAMENTO
+   Cada partícula representa a mesma massa (1/N da amostra), com diâmetro
+   sorteado da curva granulométrica. A probabilidade de passar pela malha
+   cai à medida que o grão se aproxima da abertura (partículas "críticas").
+   ========================================================= */
+const L = {W:520, H:640, x0:22, x1:330, top:34, th:72};
+const N = 420;
+const cv = $("cv"), ctx = cv.getContext("2d");
+let parts = [], trays = [], shaking = false, shakeT = 0, sampleTimer = null;
+const rVis = d => d < 0.075 ? 1.3 : 1.7 + 1.85*Math.log10(d/0.06); // raio visual (escala log)
+const trayFloor = k => L.top + (k+1)*L.th - 5;
+
+function partColor(d){
+  const [h,s,l] = st.col;
+  if (d < 0.075) return `hsl(${h+rnd(-4,4)} ${s}% ${clamp(l+rnd(-6,6),10,80)}%)`;
+  if (d < 2) return `hsl(${38+rnd(-5,5)} ${35+rnd(-8,8)}% ${clamp(66+rnd(-8,8),20,85)}%)`;
+  return `hsl(${h*0.5+20+rnd(-6,6)} ${10+rnd(0,10)}% ${clamp(52+rnd(-10,10),20,80)}%)`;
+}
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function resetSample(){
+  shaking = false; shakeT = 0; $("bShake").textContent = "▶ Agitar peneiras";
+  parts = [];
+  for (let i=0;i<N;i++){ const u = (i+Math.random())/N*100; const d = diamAt(u, st.P); parts.push({d, r:rVis(d), col:partColor(d), k:0, fall:false, x:0, y:0, vy:0}); }
+  parts.sort(()=>Math.random()-0.5);
+  trays = SIEVES.map(()=>[]); trays[0] = parts.slice();
+  updateSimTable();
+}
+function scheduleSample(){ clearTimeout(sampleTimer); sampleTimer = setTimeout(resetSample, 300); }
+
+function layoutTray(k){ // empilha em camadas a partir do fundo da bandeja
+  let x = L.x0+3, y = trayFloor(k), rowH = 0;
+  for (const p of trays[k]){ const dd = 2*p.r;
+    if (x + dd > L.x1-3){ x = L.x0+3; y -= rowH*0.82; rowH = 0; }
+    p.x = x + p.r; p.y = y - p.r; x += dd*0.92; rowH = Math.max(rowH, dd); }
+}
+function update(dt){
+  if (shaking){
+    shakeT += dt;
+    for (let k=0;k<7;k++){ const open = SIEVES[k].d, keep = [];
+      for (const p of trays[k]){
+        if (p.d < open){ const q = 1-p.d/open, rate = 0.15 + 5*q*q; // grãos críticos passam devagar
+          if (Math.random() < rate*dt){ p.fall = true; p.vy = 30; p.k = k+1; continue; } }
+        keep.push(p); }
+      trays[k] = keep; }
+    if (shakeT > 14 || !parts.some(p=>p.fall) && trays.slice(0,7).every((t,k)=>t.every(p=>p.d>=SIEVES[k].d))){ shaking=false; $("bShake").textContent="▶ Agitar peneiras"; }
+  }
+  for (const p of parts) if (p.fall){
+    p.vy += 900*dt; p.y += p.vy*dt;
+    const land = trayFloor(p.k) - 4 - Math.min(40, trays[p.k].length*0.08);
+    if (p.y >= land){ p.fall=false; trays[p.k].push(p); }
+  }
+  for (let k=0;k<8;k++) layoutTray(k);
+}
+function updateSimTable(){
+  for (let k=0;k<8;k++){ const el = $("simR"+k); if (el) el.textContent = fmt(trays[k].length/N*100,1); }
+}
+
+let css = {};
+function readCss(){ const cs=getComputedStyle(document.documentElement); for (const k of ["sim-bg","tray","mesh","sel","ink","muted","surface"]) css[k]=cs.getPropertyValue("--"+k).trim(); }
+readCss(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readCss);
+function resize(){ const w=cv.clientWidth||520, dpr=devicePixelRatio||1; cv.width=Math.round(w*dpr); cv.height=Math.round(w*L.H/L.W*dpr); cv.style.height=(w*L.H/L.W)+"px"; }
+addEventListener("resize", resize);
+
+function draw(){
+  const sc = cv.width/L.W;
+  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=css["sim-bg"]; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(sc,0,0,sc,0,0);
+  const ox = shaking ? 3.5*Math.sin(shakeT*2*Math.PI*4.5) : 0;
+  ctx.save(); ctx.translate(ox,0);
+  ctx.font = "12px system-ui,sans-serif"; ctx.textBaseline="middle";
+  for (let k=0;k<8;k++){
+    const yT = L.top + k*L.th, yB = trayFloor(k), sel = k===selSieve;
+    // bandeja
+    ctx.strokeStyle = sel ? css.sel : css.tray; ctx.lineWidth = sel ? 2.5 : 1.6;
+    ctx.beginPath(); ctx.moveTo(L.x0-4, yT+4); ctx.lineTo(L.x0-4, yB+3); ctx.moveTo(L.x1+4, yT+4); ctx.lineTo(L.x1+4, yB+3); ctx.stroke();
+    if (k<7){ // malha: o vão tem o mesmo tamanho visual do maior grão que passa
+      const gap = Math.max(1.2, 2*rVis(SIEVES[k].d)-0.4);
+      ctx.strokeStyle = css.mesh; ctx.lineWidth = 2; ctx.setLineDash([1.6, gap]);
+      ctx.beginPath(); ctx.moveTo(L.x0-4, yB+2); ctx.lineTo(L.x1+4, yB+2); ctx.stroke(); ctx.setLineDash([]);
+    } else { ctx.strokeStyle = css.tray; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(L.x0-4,yB+2); ctx.lineTo(L.x1+4,yB+2); ctx.stroke(); }
+    // rótulos
+    const s = SIEVES[k];
+    ctx.fillStyle = sel ? css.ink : css.ink; ctx.font = (sel?"600 ":"")+"13px system-ui,sans-serif";
+    ctx.fillText(s.n, L.x1+16, yT+L.th/2-9);
+    ctx.fillStyle = css.muted; ctx.font = "11px system-ui,sans-serif";
+    ctx.fillText(s.d ? fmt(s.d, s.d<1?3:1)+" mm" : "silte + argila", L.x1+16, yT+L.th/2+7);
+    ctx.fillStyle = css.ink; ctx.font = "600 13px system-ui,sans-serif";
+    ctx.fillText(fmt(trays[k].length/N*100,1)+"%", L.x1+112, yT+L.th/2-1);
+  }
+  ctx.fillStyle = css.muted; ctx.font = "11px system-ui,sans-serif"; ctx.fillText("retido", L.x1+112, 18);
+  for (const p of parts){ ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.2832); ctx.fill(); }
+  ctx.restore();
+}
+cv.addEventListener("click", ev=>{ const r=cv.getBoundingClientRect(), y=(ev.clientY-r.top)*L.H/r.height; const k=Math.floor((y-L.top)/L.th); if (k>=0&&k<8){ selSieve=k; renderSieveInfo(); } });
+
+$("bShake").onclick = ()=>{ if (shaking){ shaking=false; $("bShake").textContent="▶ Agitar peneiras"; return; }
+  if (trays[0].length < N*0.5 && shakeT>0 && !trays.slice(0,7).some((t,k)=>t.some(p=>p.d<SIEVES[k].d))) resetSample();
+  shaking = true; $("bShake").textContent = "⏸ Pausar"; };
+$("bReset").onclick = resetSample;
+
+let last = performance.now(), fc = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  update(dt); draw();
+  if ((fc++ % 10)===0) updateSimTable();
+  requestAnimationFrame(frame);
+}
+
+/* =========================================================
+   8. INÍCIO
+   ========================================================= */
+fillInputs(); render(); resize(); resetSample(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
