@@ -7,7 +7,9 @@
     { "source": "/granulometria", "destination": "/peneiras", "permanent": true },
     { "source": "/peneiramento", "destination": "/peneiras", "permanent": true },
     { "source": "/pe-de-carneiro", "destination": "/rolo", "permanent": true },
-    { "source": "/compactacao", "destination": "/rolo", "permanent": true }
+    { "source": "/compactacao", "destination": "/rolo", "permanent": true },
+    { "source": "/ciclo", "destination": "/terraplenagem_ciclo", "permanent": true },
+    { "source": "/terraplenagem", "destination": "/terraplenagem_ciclo", "permanent": true }
   ],
   "headers": [
     {

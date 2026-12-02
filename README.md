@@ -7,6 +7,7 @@ Ferramentas web interativas de Engenharia de Transportes — Me. Jânio Silva Ju
 | Homogeneização de terraplenagem | `index.html` | `/` |
 | Granulometria, plasticidade e aptidão de solos | `peneiras.html` | `/peneiras` (também `/granulometria` e `/peneiramento`) |
 | Espessura de camada × rolo pé de carneiro | `rolo.html` | `/rolo` (também `/pe-de-carneiro` e `/compactacao`) |
+| Ciclo da terraplenagem (corte → transporte → aterro) | `terraplenagem_ciclo.html` | `/terraplenagem_ciclo` (também `/ciclo` e `/terraplenagem`) |
 
 Site estático: HTML puro, sem build e sem dependências externas.
 

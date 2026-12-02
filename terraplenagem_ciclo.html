@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciclo da Terraplenagem</title>
+<meta name="description" content="Simulação do ciclo corte → transporte → aterro: empolamento, viagens de caminhão, compactação com rolo pé de carneiro e diagrama de fases do solo.">
+<meta name="theme-color" content="#2f6db3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%239a6a3f'/%3E%3Ccircle cx='10' cy='20' r='5' fill='%23e8c79a'/%3E%3Ccircle cx='21' cy='21' r='4' fill='%23d9b27a'/%3E%3Ccircle cx='16' cy='11' r='4.5' fill='%23f1d9b5'/%3E%3C/svg%3E">
+<script>
+  // aplica o tema salvo antes da pintura (evita "piscar")
+  try { const t = localStorage.getItem("edu-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch(e){}
+</script>
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#f0ede6; --ink:#1f1d1a; --muted:#6b665e; --line:#dcd6cb;
+  --accent:#2f6db3; --accent-ink:#ffffff; --warn-bg:#fff4dc; --warn-ink:#7a4b00; --bad-bg:#fde7e4; --bad-ink:#8c1d10;
+  --ok-bg:#e6f3e8; --ok-ink:#1f5c2a;
+  --solid:#9a6a3f; --water:#3f86c8; --air:#d9d4ca;
+  --sky:#e6eef5; --ground:#b9a58c; --massif:#8a5a35; --loose:#d3a66f; --road:#9c9184;
+  --machine:#e0a526; --machine-dk:#6b4d0e; --truck:#c9472f; --truck-dk:#6e2214; --tire:#2b2a28; --glass:#a9d2ef;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141311; --surface:#1d1c1a; --surface-2:#262421; --ink:#ece8e1; --muted:#a39d93; --line:#3a3732;
+    --accent:#6ea6e6; --accent-ink:#0d1622; --warn-bg:#3a2c10; --warn-ink:#f3c873; --bad-bg:#3d1914; --bad-ink:#f3a497;
+    --ok-bg:#16301b; --ok-ink:#9bd6a5;
+    --solid:#c08a57; --water:#5fa2df; --air:#4a4640;
+    --sky:#1b2028; --ground:#4f4639; --massif:#7a4f2e; --loose:#b98a55; --road:#57514a;
+    --machine:#d39a22; --machine-dk:#f0cf80; --truck:#c9533a; --truck-dk:#f2a08c; --tire:#0d0d0c; --glass:#3e6a8a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141311; --surface:#1d1c1a; --surface-2:#262421; --ink:#ece8e1; --muted:#a39d93; --line:#3a3732;
+  --accent:#6ea6e6; --accent-ink:#0d1622; --warn-bg:#3a2c10; --warn-ink:#f3c873; --bad-bg:#3d1914; --bad-ink:#f3a497;
+  --ok-bg:#16301b; --ok-ink:#9bd6a5;
+  --solid:#c08a57; --water:#5fa2df; --air:#4a4640;
+  --sky:#1b2028; --ground:#4f4639; --massif:#7a4f2e; --loose:#b98a55; --road:#57514a;
+  --machine:#d39a22; --machine-dk:#f0cf80; --truck:#c9533a; --truck-dk:#f2a08c; --tire:#0d0d0c; --glass:#3e6a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.topbar{border-bottom:1px solid var(--line);background:var(--surface)}
+.topbar-in{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--ink);text-decoration:none}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap}
+.topbar nav a{color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:8px;font-size:.88rem}
+.topbar nav a:hover{background:var(--surface-2);color:var(--ink)}
+.topbar nav a[aria-current=page]{background:var(--surface-2);color:var(--ink);font-weight:600}
+.author{margin-left:auto;font-size:.9rem;font-weight:600;color:var(--ink);white-space:nowrap;display:flex;align-items:center;gap:10px}
+.themebtn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:4px 9px;font:inherit;font-size:.8rem;font-weight:500;cursor:pointer}
+header{padding:20px 16px 8px;max-width:1320px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+header p{margin:0;color:var(--muted);max-width:880px}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;max-width:1320px;margin:0 auto;padding:12px 16px 40px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card h2{font-size:1rem;margin:0 0 10px}
+.card h3{font-size:.85rem;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.controls{align-self:start;position:sticky;top:12px}
+@media (max-width:980px){.controls{position:static}}
+label.f{display:grid;grid-template-columns:1fr 104px;align-items:center;gap:8px;margin:5px 0;font-size:.9rem}
+label.f span small{color:var(--muted);display:block;font-size:.75rem;line-height:1.2}
+input[type=number],select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+.seg button{flex:1;border:0;background:var(--surface-2);color:var(--ink);padding:6px 4px;font:inherit;font-size:.8rem;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.hint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-size:.82rem;padding:0;cursor:pointer;text-decoration:underline}
+.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+canvas{width:100%;display:block;border-radius:10px;background:var(--sky)}
+.player{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:7px 11px;border-radius:8px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.player .seg{margin:0}
+.player .seg button{padding:6px 10px}
+.progress{flex:1 1 220px;display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.live div{background:var(--surface-2);border-radius:8px;padding:7px 10px;font-size:.78rem;color:var(--muted)}
+.live b{display:block;font-size:1.05rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative}
+.kpi .ph{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.kpi .l{font-size:.9rem;font-weight:600;margin-top:2px}
+.kpi .v{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
+.kpi .s{font-size:.82rem;color:var(--muted);margin-top:2px}
+.kpi .d{display:inline-block;font-size:.78rem;font-weight:600;padding:1px 8px;border-radius:99px;margin-top:6px;background:var(--surface-2)}
+.alerts{display:flex;flex-direction:column;gap:6px}
+.alert{padding:8px 10px;border-radius:8px;font-size:.85rem}
+.alert.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.alert.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.alert.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1100px){.cols2{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.phase-row{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:9px 0}
+.phase-row .n{font-size:.85rem}
+.phase-row .n small{display:block;color:var(--muted);font-size:.75rem}
+.bar{display:flex;height:32px;gap:2px}
+.bar div{border-radius:4px;min-width:2px}
+table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.tablewrap{overflow-x:auto}
+.memo li{margin:7px 0;font-size:.9rem}
+.memo code{font-family:ui-monospace,Consolas,monospace;font-size:.84rem;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.note{font-size:.78rem;color:var(--muted);margin-top:8px}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:10;max-width:260px}
+footer{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.78rem}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="index.html">EduTransportes</a>
+  <nav aria-label="Ferramentas">
+    <a href="index.html">Homogeneização</a>
+    <a href="peneiras.html">Granulometria e plasticidade</a>
+    <a href="rolo.html">Espessura de camada</a>
+    <a href="terraplenagem_ciclo.html" aria-current="page">Ciclo da terraplenagem</a>
+  </nav>
+  <div class="author"><button class="themebtn" id="themeBtn" title="Alternar tema">◐ Tema: automático</button>Me. Jânio Silva Junior</div>
+</div></div>
+
+<header>
+  <h1>Ciclo da terraplenagem: corte → transporte → aterro</h1>
+  <p>Acompanhe o mesmo solo nas três fases: o maciço escavado no corte (V<sub>c</sub>), o material empolado no caminhão (V<sub>s</sub>) e o aterro compactado pelo rolo pé de carneiro (V<sub>comp</sub>). A massa de sólidos é a mesma do início ao fim — o que muda é o volume de vazios.</p>
+</header>
+
+<main class="layout">
+  <!-- ===================== ENTRADAS ===================== -->
+  <section class="card controls" aria-label="Parâmetros">
+    <h2>Parâmetros</h2>
+    <h3>Material (presets)</h3>
+    <div class="seg" id="presetSeg">
+      <button data-p="areia" aria-pressed="false">Areia</button>
+      <button data-p="argila" aria-pressed="true">Solo comum / argila</button>
+      <button data-p="rocha" aria-pressed="false">Rocha detonada</button>
+    </div>
+
+    <h3>Fase 1 — Corte</h3>
+    <label class="f"><span>Volume a escavar V<sub>c</sub><small>m³ medidos no corte</small></span><input type="number" id="Vc" min="1" step="50"></label>
+
+    <h3>Fase 2 — Transporte</h3>
+    <label class="f"><span>Empolamento E<small>%</small></span><input type="number" id="E" min="0" max="100" step="1"></label>
+    <label class="f"><span>Capacidade da caçamba<small>m³ soltos</small></span><input type="number" id="cap" min="1" step="1"></label>
+    <div class="seg" id="capSeg"><button data-c="12">12 m³</button><button data-c="14">14 m³</button><button data-c="20">20 m³</button></div>
+
+    <h3>Fase 3 — Aterro compactado</h3>
+    <label class="f"><span>Contração corte → aterro C<small>% (negativo = o aterro cresce)</small></span><input type="number" id="C" min="-50" max="40" step="0.5"></label>
+    <label class="f"><span>Fator de homogeneização F<sub>h</sub><small>= V<sub>c</sub> / V<sub>comp</sub></small></span><input type="number" id="Fh" min="0.6" max="1.7" step="0.005"></label>
+    <label class="f"><span>GC especificado<small>% do Proctor</small></span><input type="number" id="GCe" min="80" max="110" step="1"></label>
+    <p class="hint" id="gcHint"></p>
+
+    <h3>Índices do solo</h3>
+    <label class="f"><span>Massa específica natural γ<sub>nat</sub><small>t/m³ (úmida, no corte)</small></span><input type="number" id="gnat" min="1" max="3" step="0.01"></label>
+    <label class="f"><span>Umidade w<small>%</small></span><input type="number" id="w" min="0" max="60" step="0.5"></label>
+    <label class="f"><span>Massa específica dos grãos G<sub>s</sub></span><input type="number" id="Gs" min="2" max="3.2" step="0.01"></label>
+    <label class="f"><span>ρ<sub>d,máx</sub> (Proctor)<small>t/m³</small></span><input type="number" id="rmax" min="1" max="3" step="0.01"></label>
+  </section>
+
+  <!-- ===================== RESULTADOS ===================== -->
+  <section class="right">
+    <div class="card">
+      <canvas id="cv" aria-label="Animação do ciclo: escavadeira no corte, caminhão basculante e rolo pé de carneiro no aterro"></canvas>
+      <div class="player">
+        <button class="btn primary" id="bPlay">▶ Iniciar ciclo</button>
+        <button class="btn" id="bReset">↺ Reiniciar</button>
+        <div class="seg" id="spdSeg" aria-label="Velocidade"><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button><button data-s="5" aria-pressed="false">5×</button></div>
+        <div class="progress"><input type="range" id="prog" min="0" max="1000" value="0" aria-label="Progresso do ciclo"><span id="progTxt">0%</span></div>
+      </div>
+      <div class="live" id="live"></div>
+      <p class="note" id="repNote"></p>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+    <div class="alerts" id="alerts"></div>
+
+    <div class="cols2">
+      <div class="card">
+        <h2>Sólidos, água e ar nas três fases</h2>
+        <div class="legend"><span><i style="background:var(--solid)"></i>Sólidos</span><span><i style="background:var(--water)"></i>Água</span><span><i style="background:var(--air);outline:1px solid var(--line)"></i>Ar (vazios)</span></div>
+        <div id="phases"></div>
+        <p class="note">O comprimento de cada barra é o volume total ocupado. A parte de sólidos (e de água, mantida a umidade) é idêntica nas três: empolar e compactar só acrescenta ou retira ar.</p>
+      </div>
+      <div class="card">
+        <h2>Índices físicos por fase</h2>
+        <div class="tablewrap"><table id="tbl"></table></div>
+      </div>
+    </div>
+
+    <div class="card memo">
+      <h2>Memorial de cálculo</h2>
+      <ol id="memo"></ol>
+    </div>
+    <div class="card memo">
+      <h2>Notas técnicas e recomendações de obra</h2>
+      <ul>
+        <li><b>Empolamento só existe no material solto.</b> O maciço tem densidade natural; ao ser desagregado pela escavadeira, os grãos e torrões perdem o arranjo e incorporam ar. É por isso que o transporte é dimensionado pelo volume solto V<sub>s</sub>, e não pelo volume medido no corte.</li>
+        <li><b>Medição e pagamento:</b> o corte é medido no corte (V<sub>c</sub>, por seções topográficas), o aterro no aterro (V<sub>comp</sub>); o transporte é pago em m³ de corte × distância (momento de transporte). Não confunda os três volumes no orçamento.</li>
+        <li><b>Fator de homogeneização:</b> como o aterro compactado costuma ser mais denso que o terreno natural, cada m³ de aterro consome F<sub>h</sub> m³ de corte (tipicamente 1,05 a 1,15 em solos). Em rocha detonada F<sub>h</sub> &lt; 1: o enrocamento tem mais vazios que a rocha sã e o aterro “cresce”.</li>
+        <li><b>Umidade ótima:</b> compactar com w na faixa w<sub>ót</sub> ± 2% (DNIT 108/2009‑ES). Seco demais, os grãos não deslizam e o GC não é atingido; úmido demais, surge o solo “borrachudo” e a poropressão impede o adensamento. Use caminhão‑pipa ou aeração com grade.</li>
+        <li><b>Espessura da camada solta:</b> o pé de carneiro compacta de baixo para cima — as patas penetram a camada fofa e amassam primeiro o fundo; com as passadas o rolo “sai” do solo. A camada solta deve ser compatível com o comprimento das patas (camada compactada ≤ 30 cm no corpo e ≤ 20 cm nas camadas finais). Veja a ferramenta <a href="rolo.html">Espessura de camada</a>.</li>
+        <li><b>Rolo pé de carneiro é para solos coesivos</b> (argilas, siltes argilosos, solos lateríticos). Em areias limpas e rocha, use rolo liso vibratório: as patas revolvem material granular em vez de compactá‑lo.</li>
+        <li><b>Controle:</b> verificar GC e umidade em cada camada (frasco de areia, NBR 7185; umidade por speedy/estufa) antes de lançar a seguinte, com o ensaio abrangendo toda a espessura da camada.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>Referências: DNIT 106/2009‑ES (Terraplenagem — Cortes); DNIT 108/2009‑ES (Terraplenagem — Aterros); ABNT NBR 7182 (Compactação); ABNT NBR 7185 (Massa específica in situ). Valores de empolamento e contração são típicos de literatura — use ensaios do material da obra.</footer>
+<div id="tip"></div>
+
+<script>
+/* =========================================================
+   1. ESTADO E PRESETS
+   ========================================================= */
+const PRESETS = {
+  areia:  {E:15, C:8,   gnat:1.75, w:8,  Gs:2.65, rmax:1.85},
+  argila: {E:25, C:12,  gnat:1.80, w:20, Gs:2.68, rmax:1.71},
+  rocha:  {E:45, C:-20, gnat:2.60, w:1,  Gs:2.70, rmax:2.15},
+};
+const st = {preset:"argila", Vc:1000, cap:12, GCe:100};
+Object.assign(st, PRESETS.argila);
+
+const $ = id => document.getElementById(id);
+const fmt = (x,d=1) => (x==null||!isFinite(x)) ? "—" : x.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b-a)*t;
+const ease = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+
+/* =========================================================
+   2. CÁLCULOS
+   ========================================================= */
+let R = {};
+function compute(){
+  const Vs = st.Vc*(1+st.E/100);
+  const Vcomp = st.Vc*(1-st.C/100);
+  const Fh = st.Vc/Vcomp;
+  const trips = Math.ceil(Vs/st.cap - 1e-9);
+  const rdNat = st.gnat/(1+st.w/100);
+  const rdSolto = rdNat/(1+st.E/100);
+  const rdComp = rdNat*Fh;
+  const Ms = st.Vc*rdNat;                 // t de sólidos
+  const GC = rdComp/st.rmax, GCs = rdSolto/st.rmax, GCn = rdNat/st.rmax;
+  const ph = rd => { const e = st.Gs/rd - 1; return {rd, e, n:e/(1+e), S:(st.w/100)*st.Gs/e, rho:rd*(1+st.w/100)}; };
+  const Ccomp = (1 - rdNat/(st.GCe/100*st.rmax))*100; // C que leva exatamente ao GC especificado
+  R = {Vs, Vcomp, Fh, trips, rdNat, rdSolto, rdComp, Ms, GC, GCs, GCn, Ccomp, perTrip:Vs/trips,
+       pN:ph(rdNat), pS:ph(rdSolto), pC:ph(rdComp)};
+  renderResults();
+}
+
+function renderResults(){
+  const dS = R.Vs - st.Vc, dC = R.Vcomp - st.Vc;
+  $("kpis").innerHTML = `
+    <div class="kpi"><div class="ph">Fase 1 · Corte</div><div class="l">Volume escavado V<sub>c</sub></div>
+      <div class="v">${fmt(st.Vc,0)} m³</div><div class="s">maciço natural · ρ<sub>d</sub> = ${fmt(R.rdNat,3)} t/m³</div>
+      <span class="d">referência</span></div>
+    <div class="kpi"><div class="ph">Fase 2 · Transporte</div><div class="l">Volume transportado V<sub>s</sub></div>
+      <div class="v">${fmt(R.Vs,0)} m³</div><div class="s">${R.trips.toLocaleString("pt-BR")} viagens de ${fmt(st.cap,0)} m³ (≈ ${fmt(R.perTrip,1)} m³ por viagem)</div>
+      <span class="d">+${fmt(dS,0)} m³ (+${fmt(st.E,0)}% empolamento)</span></div>
+    <div class="kpi"><div class="ph">Fase 3 · Aterro</div><div class="l">Volume compactado V<sub>comp</sub></div>
+      <div class="v">${fmt(R.Vcomp,0)} m³</div><div class="s">F<sub>h</sub> = ${fmt(R.Fh,3)} · GC = ${fmt(R.GC*100,1)}%</div>
+      <span class="d">${dC<=0?"−":"+"}${fmt(Math.abs(dC),0)} m³ em relação ao corte (${dC<=0?"−":"+"}${fmt(Math.abs(st.C),1)}%)</span></div>`;
+
+  const A = [];
+  const dGC = (R.GC - st.GCe/100)*100;
+  if (Math.abs(dGC) <= 1.5) A.push(["ok", `Coerente: a contração de ${fmt(st.C,1)}% leva o aterro a GC = ${fmt(R.GC*100,1)}%, compatível com o especificado (${fmt(st.GCe,0)}%).`]);
+  else if (dGC < 0) A.push(["warn", `Com C = ${fmt(st.C,1)}% o aterro fica com GC = ${fmt(R.GC*100,1)}%, abaixo do especificado (${fmt(st.GCe,0)}%). Para atingi‑lo, C deveria ser ${fmt(R.Ccomp,1)}% (F<sub>h</sub> = ${fmt(1/(1-R.Ccomp/100),3)}) — ou seja, seria preciso escavar mais corte por m³ de aterro.`]);
+  else A.push(["warn", `Com C = ${fmt(st.C,1)}% o aterro ficaria com GC = ${fmt(R.GC*100,1)}%, acima do especificado (${fmt(st.GCe,0)}%). Verifique a contração adotada (o compatível seria ${fmt(R.Ccomp,1)}%) ou a energia de compactação.`]);
+  for (const [n,p] of [["corte",R.pN],["solto",R.pS],["compactado",R.pC]]){
+    if (p.e <= 0) A.push(["bad", `Estado ${n}: ρ<sub>d</sub> ≥ G<sub>s</sub> — índice de vazios negativo, fisicamente impossível. Reveja γ<sub>nat</sub>, w, G<sub>s</sub> ou C.`]);
+    else if (p.S > 1.0001) A.push(["bad", `Estado ${n}: saturação calculada de ${fmt(p.S*100,0)}% (&gt; 100%). A combinação de densidade e umidade é incompatível.`]);
+  }
+  if (st.preset==="rocha") A.push(["warn","Rocha detonada: use rolo liso vibratório pesado no enrocamento — o pé de carneiro da animação é ilustrativo para solos coesivos. Em rocha, F<sub>h</sub> &lt; 1."]);
+  $("alerts").innerHTML = A.map(([c,t])=>`<div class="alert ${c}">${t}</div>`).join("");
+  $("gcHint").innerHTML = `GC resultante: <b>${fmt(R.GC*100,1)}%</b>. <button class="linkbtn" id="fitC">Ajustar C para o GC especificado</button>`;
+  $("fitC").onclick = ()=>{ st.C = +R.Ccomp.toFixed(2); fillInputs(); compute(); resetAnim(); };
+  repNote();
+
+  // diagrama de fases
+  const Vsol = R.Ms/st.Gs, Vw = R.Ms*st.w/100;
+  const rows = [["Corte (natural)", st.Vc],["Transporte (solto)", R.Vs],["Aterro (compactado)", R.Vcomp]];
+  const vmax = Math.max(...rows.map(r=>r[1]));
+  $("phases").innerHTML = rows.map(([n,Vt])=>{
+    const w_ = Math.min(Vw, Math.max(0,Vt-Vsol)), a = Math.max(0, Vt-Vsol-w_);
+    const tipS=`<b>${n}</b><br>Sólidos: ${fmt(Vsol,0)} m³ (${fmt(Vsol/Vt*100,1)}%)`, tipW=`<b>${n}</b><br>Água: ${fmt(w_,0)} m³ (${fmt(w_/Vt*100,1)}%)`, tipA=`<b>${n}</b><br>Ar: ${fmt(a,0)} m³ (${fmt(a/Vt*100,1)}%)`;
+    return `<div class="phase-row"><div class="n">${n}<small>${fmt(Vt,0)} m³</small></div><div class="bar" style="width:${(Vt/vmax*100).toFixed(2)}%">
+      <div style="flex:${Vsol};background:var(--solid)" data-tip="${tipS}"></div><div style="flex:${w_};background:var(--water)" data-tip="${tipW}"></div><div style="flex:${a};background:var(--air)" data-tip="${tipA}"></div></div></div>`;
+  }).join("");
+
+  const T = [["Volume (m³)", p=>null, [st.Vc,R.Vs,R.Vcomp].map(v=>fmt(v,0))],
+    ["Massa específica seca ρ<sub>d</sub> (t/m³)", p=>fmt(p.rd,3)],
+    ["Massa específica úmida (t/m³)", p=>fmt(p.rho,3)],
+    ["Índice de vazios e", p=>fmt(p.e,3)],
+    ["Porosidade n", p=>fmt(p.n*100,1)+"%"],
+    ["Grau de saturação S", p=>fmt(p.S*100,1)+"%"],
+    ["Grau de compactação GC", null, [R.GCn,R.GCs,R.GC].map(v=>fmt(v*100,1)+"%")]];
+  $("tbl").innerHTML = `<thead><tr><th>Índice</th><th>Corte</th><th>Solto</th><th>Aterro</th></tr></thead><tbody>`+
+    T.map(([l,f,fixed])=>`<tr><td>${l}</td>${(fixed || [R.pN,R.pS,R.pC].map(f)).map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")+"</tbody>";
+
+  const d3 = x=>fmt(x,3);
+  $("memo").innerHTML = [
+    `Massa específica seca natural: <code>ρd,nat = γnat / (1 + w) = ${d3(st.gnat)} / ${fmt(1+st.w/100,3)} = ${d3(R.rdNat)} t/m³</code>; índice de vazios inicial <code>e₀ = Gs/ρd − 1 = ${fmt(R.pN.e,3)}</code>.`,
+    `Massa de sólidos (constante nas três fases): <code>Ms = Vc × ρd,nat = ${fmt(st.Vc,0)} × ${d3(R.rdNat)} = ${fmt(R.Ms,1)} t</code>.`,
+    `Volume solto: <code>Vs = Vc × (1 + E/100) = ${fmt(st.Vc,0)} × ${fmt(1+st.E/100,3)} = ${fmt(R.Vs,1)} m³</code> → densidade solta <code>ρd,solto = ρd,nat / (1 + E) = ${d3(R.rdSolto)} t/m³</code>.`,
+    `Viagens: <code>n = ⌈Vs / C<sub>cam</sub>⌉ = ⌈${fmt(R.Vs,1)} / ${fmt(st.cap,0)}⌉ = ${R.trips}</code>.`,
+    `Volume compactado: <code>Vcomp = Vc × (1 − C/100) = ${fmt(st.Vc,0)} × ${fmt(1-st.C/100,3)} = ${fmt(R.Vcomp,1)} m³</code>, equivalente a <code>Fh = Vc / Vcomp = ${fmt(R.Fh,3)}</code> (logo <code>Fh = 1/(1 − C)</code>).`,
+    `Densidade do aterro: <code>ρd,comp = ρd,nat × Fh = ${d3(R.rdComp)} t/m³</code> → <code>GC = ρd,comp / ρd,máx = ${d3(R.rdComp)} / ${d3(st.rmax)} = ${fmt(R.GC*100,1)}%</code>.`,
+    `Relação solto → compactado (o que o rolo faz): <code>Vcomp / Vs = ${fmt(R.Vcomp/R.Vs,3)}</code> — a camada solta perde ${fmt((1-R.Vcomp/R.Vs)*100,1)}% da espessura ao ser compactada.`,
+  ].map(x=>`<li>${x}</li>`).join("");
+}
+
+/* =========================================================
+   3. ENTRADAS
+   ========================================================= */
+function fillInputs(){
+  for (const k of ["Vc","E","cap","C","GCe","gnat","w","Gs","rmax"]) $(k).value = +(+st[k]).toFixed(3);
+  $("Fh").value = (1/(1-st.C/100)).toFixed(3);
+  for (const b of $("presetSeg").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.p===st.preset);
+  for (const b of $("capSeg").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.dataset.c===st.cap);
+}
+$("presetSeg").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; st.preset=b.dataset.p; Object.assign(st, PRESETS[st.preset]); fillInputs(); compute(); resetAnim(); });
+$("capSeg").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; st.cap=+b.dataset.c; fillInputs(); compute(); resetAnim(); });
+for (const k of ["Vc","E","cap","C","GCe","gnat","w","Gs","rmax"]) $(k).addEventListener("input", e=>{
+  const v = parseFloat(e.target.value); if (!isFinite(v)) return;
+  if ((k==="Vc"||k==="cap"||k==="gnat"||k==="Gs"||k==="rmax") && v<=0) return;
+  if (k==="C" && v>=90) return;
+  st[k]=v; if (k==="C") $("Fh").value=(1/(1-v/100)).toFixed(3);
+  for (const b of $("capSeg").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.dataset.c===st.cap);
+  compute(); resetAnim(); });
+$("Fh").addEventListener("input", e=>{ const v=parseFloat(e.target.value); if (!(v>0.3)) return; st.C = (1-1/v)*100; $("C").value = +st.C.toFixed(2); compute(); resetAnim(); });
+
+/* tema alternável: automático → escuro → claro */
+const THEMES = ["auto","dark","light"], TNAME = {auto:"automático", dark:"escuro", light:"claro"};
+function curTheme(){ return document.documentElement.dataset.theme || "auto"; }
+function setThemeLabel(){ $("themeBtn").textContent = "◐ Tema: " + TNAME[curTheme()]; }
+$("themeBtn").onclick = ()=>{
+  const n = THEMES[(THEMES.indexOf(curTheme())+1)%3];
+  if (n==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = n;
+  try { if (n==="auto") localStorage.removeItem("edu-theme"); else localStorage.setItem("edu-theme", n); } catch(e){}
+  setThemeLabel(); readCss();
+};
+setThemeLabel();
+
+/* tooltip */
+const tip = $("tip");
+document.addEventListener("mousemove", ev=>{ const t = ev.target.closest && ev.target.closest("[data-tip]");
+  if (!t){ tip.style.display="none"; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.display="block";
+  tip.style.left = Math.min(ev.clientX+14, innerWidth-tip.offsetWidth-8)+"px"; tip.style.top = (ev.clientY+14)+"px"; });
+
+/* =========================================================
+   4. ANIMAÇÃO — renderização determinística em função do tempo t
+   Cada "ciclo representativo" (até 5) representa várias viagens reais;
+   os contadores mostram os valores reais proporcionais ao progresso.
+   ========================================================= */
+const V = {W:1000, H:430, road:300, valleyX:650, D:84};
+const TC = 12;            // duração de um ciclo representativo a 1× (s)
+const PASSES = 4;
+let t = 0, playing = false, speed = 1;
+const K = () => Math.max(1, Math.min(R.trips, 5));
+const total = () => K()*TC;
+function resetAnim(){ t = 0; playing = false; $("bPlay").textContent = "▶ Iniciar ciclo"; syncProgress(); }
+
+// poses da escavadeira (graus, sentido anti-horário a partir de +x): [lança, braço, caçamba]
+const POSE = {
+  lift:[95,130,175], dig:[150,235,290], curl:[140,212,195], over:[70,10,200], dump:[40,325,290],
+};
+const KEYS = [[0,"lift"],[0.15,"dig"],[0.35,"curl"],[0.5,"over"],[0.62,"dump"],[0.74,"dump"],[0.9,"lift"],[1,"lift"]];
+function poseAt(s){
+  for (let i=0;i<KEYS.length-1;i++){ const [s1,a]=KEYS[i], [s2,b]=KEYS[i+1];
+    if (s<=s2){ const f = ease((s-s1)/(s2-s1||1)); return POSE[a].map((v,j)=>lerp(v, POSE[b][j], f)); } }
+  return POSE.lift;
+}
+
+function stateAt(time){
+  const k = K(), T = clamp(time, 0, k*TC);
+  let c = Math.floor(T/TC), u = T - c*TC;
+  if (c >= k){ c = k-1; u = TC; }
+  const S = {c, u, k};
+  // carregamento: 3 ciclos de caçamba em 0–5 s
+  if (u < 5){ const j = Math.min(2, Math.floor(u/(5/3))), s = (u - j*5/3)/(5/3);
+    S.swing = j; S.s = s; S.digF = (j + clamp((s-0.15)/0.2,0,1))/3; S.fill = (j + clamp((s-0.64)/0.1,0,1))/3; }
+  else { S.swing = -1; S.s = 0; S.digF = 1; S.fill = 1; }
+  // basculamento 7–8,2 s
+  S.tilt = u<7 ? 0 : u<7.45 ? ease((u-7)/0.45)*48 : u<7.9 ? 48 : u<8.25 ? 48*(1-ease((u-7.9)/0.35)) : 0;
+  if (u >= 7.2) S.fill = 1 - clamp((u-7.2)/0.65, 0, 1);
+  S.dumped = u < 7.2 ? 0 : 1 - S.fill;
+  // espalhamento e compactação
+  S.spread = clamp((u-8.25)/0.65, 0, 1);
+  const pp = clamp((u-8.9)/(TC-8.9),0,1)*PASSES; S.passPos = pp;
+  S.g = u < 8.9 ? 0 : (1 - Math.pow(0.45, pp))/(1 - Math.pow(0.45, PASSES));
+  // frações globais (valores reais)
+  S.fExc = (c + S.digF)/k; S.fDump = (c + S.dumped)/k; S.fComp = (c + S.g)/k;
+  return S;
+}
+
+const cv = $("cv"), ctx = cv.getContext("2d");
+let css = {};
+function readCss(){ const cs=getComputedStyle(document.documentElement);
+  for (const k of ["sky","ground","massif","loose","road","machine","machine-dk","truck","truck-dk","tire","glass","ink","muted","surface","accent","line"]) css[k]=cs.getPropertyValue("--"+k).trim(); }
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readCss);
+function resize(){ const w=cv.clientWidth||1000, dpr=devicePixelRatio||1; cv.width=Math.round(w*dpr); cv.height=Math.round(w*V.H/V.W*dpr); cv.style.height=(w*V.H/V.W)+"px"; }
+addEventListener("resize", resize);
+function gcColor(g){ const x = clamp((g-0.6)/0.45,0,1); return `hsl(${38-16*x} ${58-12*x}% ${80-50*x}%)`; }
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+// textura pseudoaleatória determinística
+function hash(i){ const s = Math.sin(i*127.1+311.7)*43758.5453; return s - Math.floor(s); }
+
+function draw(){
+  const S = stateAt(t), sc = cv.width/V.W;
+  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = css.sky; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(sc,0,0,sc,0,0);
+  const k = S.k, hc = V.D/k, ratio = R.Vs/R.Vcomp, hs = hc*ratio; // espessuras (px) da camada compactada e solta
+  const floorY = V.road + V.D;
+
+  // ---------- terreno ----------
+  ctx.fillStyle = css.ground;
+  ctx.beginPath(); ctx.moveTo(0,V.road); ctx.lineTo(V.valleyX,V.road); ctx.lineTo(V.valleyX+18,floorY); ctx.lineTo(V.W,floorY); ctx.lineTo(V.W,V.H); ctx.lineTo(0,V.H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = css.road; ctx.fillRect(0, V.road, V.valleyX, 5);
+
+  // ---------- estação 1: maciço do corte ----------
+  const xf = 250 - 175*S.fExc;            // pé do talude recua com a escavação
+  ctx.fillStyle = css.massif;
+  ctx.beginPath(); ctx.moveTo(0,V.road); ctx.lineTo(0,150); ctx.lineTo(Math.max(0,xf-75),150); ctx.lineTo(xf,V.road); ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = "rgba(0,0,0,.18)";
+  for (let i=0;i<260;i++){ const x=hash(i)*250, y=150+hash(i+999)*150; ctx.fillRect(x,y,2,2); }
+  ctx.restore();
+  // linha do terreno original (antes do corte)
+  ctx.strokeStyle = css.muted; ctx.setLineDash([4,4]); ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(Math.max(0,xf-75),150); ctx.lineTo(175,150); ctx.lineTo(250,V.road); ctx.stroke(); ctx.setLineDash([]);
+
+  // ---------- estação 3: aterro ----------
+  const x0 = V.valleyX+10, x1 = V.W-4;
+  for (let i=0;i<S.c;i++) drawLayer(x0, x1, floorY - i*hc, hc, R.GC, i);
+  const baseY = floorY - S.c*hc;   // topo das camadas já prontas
+  let curTop = baseY, gcLayer = R.GCs;
+  if (S.u >= 7.2 && S.dumped > 0 && S.spread === 0){
+    // leira
+    const A = S.dumped*hs*(x1-x0), hb = 230, hh = Math.min(2*A/hb, 120);
+    ctx.fillStyle = css.loose; ctx.beginPath(); ctx.moveTo(x0, baseY); ctx.lineTo(x0+60, baseY-hh); ctx.lineTo(x0+hb, baseY); ctx.closePath(); ctx.fill();
+    looseDots(x0, baseY-hh, hb, hh);
+  } else if (S.spread > 0 && S.u < 8.9){
+    // espalhamento: leira → camada solta uniforme
+    const A = hs*(x1-x0), hb = 230, hh = Math.min(2*A/hb,120);
+    ctx.fillStyle = css.loose; ctx.beginPath(); ctx.moveTo(x0, baseY);
+    for (let i=0;i<=60;i++){ const x = x0 + (x1-x0)*i/60; const lh = x < x0+60 ? hh*(x-x0)/60 : Math.max(0, hh*(1-(x-x0-60)/(hb-60)));
+      ctx.lineTo(x, baseY - lerp(lh, hs, ease(S.spread))); }
+    ctx.lineTo(x1, baseY); ctx.closePath(); ctx.fill();
+    curTop = baseY - hs;
+  } else if (S.u >= 8.9){
+    // compactação de baixo para cima: 5 subcamadas
+    let y = baseY, gsum = 0;
+    for (let j=0;j<5;j++){
+      const prog = clamp((S.g - j*0.12)/0.52, 0, 1);
+      const th = hs/5 - (hs-hc)/5*prog, g = lerp(R.GCs, R.GC, prog); gsum += g;
+      ctx.fillStyle = gcColor(g); ctx.fillRect(x0, y-th, x1-x0, th+0.5);
+      if (prog < 0.5) looseDots(x0, y-th, x1-x0, th);
+      y -= th;
+    }
+    curTop = y; gcLayer = gsum/5;
+  }
+  // rótulos do aterro
+  ctx.fillStyle = css.ink; ctx.font = "11px system-ui,sans-serif"; ctx.textBaseline = "middle";
+  if (S.c>0) ctx.fillText(`${S.c} camada(s) compactada(s)`, x0+8, floorY - 8);
+
+  // ---------- rolo pé de carneiro ----------
+  const compacting = S.u >= 8.9 && S.u < TC && !(t>=total());
+  let rx = 890;
+  if (compacting){ const p = Math.floor(S.passPos), f = S.passPos - p; rx = (p%2===0) ? lerp(700, 890, ease(f)) : lerp(890, 700, ease(f)); }
+  drawRoller(rx, (S.u>=8.9 || S.u<7.2) ? curTop : baseY, compacting ? S.passPos : 0);
+
+  // ---------- estação 2: caminhão ----------
+  const xE = xf + 85, xLoad = xE + 41, xDump = V.valleyX - 135;
+  let xT = xLoad;
+  if (S.u >= 5 && S.u < 7) xT = lerp(xLoad, xDump, ease((S.u-5)/2));
+  else if (S.u >= 7 && S.u < 8.25) xT = xDump;
+  else if (S.u >= 8.25 && S.u < 10.2) xT = lerp(xDump, xLoad, ease((S.u-8.25)/1.95));
+  if (t >= total()) xT = xLoad;
+  drawTruck(xT, S.fill, S.tilt, S);
+  // fluxo de material do caminhão para a leira
+  if (S.tilt > 30 && S.fill > 0.02){ ctx.fillStyle = css.loose;
+    for (let i=0;i<14;i++){ const f = (i/14 + S.u*2.3)%1; ctx.beginPath(); ctx.arc(xDump+138+hash(i)*10, 262 + f*(baseY-262), 3+hash(i+5)*2, 0, 7); ctx.fill(); } }
+
+  // ---------- estação 1: escavadeira ----------
+  drawExcavator(xE, S);
+
+  // ---------- rótulos das estações ----------
+  ctx.font = "600 13px system-ui,sans-serif"; ctx.fillStyle = css.ink; ctx.textBaseline="alphabetic";
+  ctx.fillText("1 · Corte (Vc)", 12, 24); ctx.fillText("2 · Transporte (Vs)", 360, 24); ctx.fillText("3 · Aterro (Vcomp)", V.valleyX+20, 24);
+  ctx.font = "12px system-ui,sans-serif"; ctx.fillStyle = css.muted;
+  ctx.fillText(`escavado: ${fmt(st.Vc*S.fExc,0)} m³`, 12, 42);
+  ctx.fillStyle = css.ink; ctx.globalAlpha = 0.75;
+  ctx.fillText(`Linha tracejada na caçamba = altura que o mesmo material ocupava no corte (sem empolamento)`, 12, V.H-14);
+  ctx.globalAlpha = 1; ctx.fillStyle = css.muted;
+  ctx.fillText(`camada: GC ${fmt(gcLayer*100,0)}%`, V.valleyX+20, 42);
+  if (compacting) ctx.fillText(`passada ${Math.min(PASSES, Math.floor(S.passPos)+1)} de ${PASSES} · h ${fmt((baseY-curTop)/hs*100,0)}% da solta`, V.valleyX+20, 58);
+
+  updateLive(S, gcLayer);
+}
+
+function looseDots(x, y, w, h){ if (h<=1) return; ctx.fillStyle = "rgba(0,0,0,.22)";
+  const n = Math.min(160, Math.floor(w*h/40)); for (let i=0;i<n;i++) ctx.fillRect(x+hash(i*3+1)*w, y+hash(i*7+2)*h, 2.2, 2.2); }
+function drawLayer(x0,x1,yb,h,g,i){ ctx.fillStyle = gcColor(g); ctx.fillRect(x0, yb-h, x1-x0, h+0.5);
+  ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, yb-h+0.5); ctx.lineTo(x1, yb-h+0.5); ctx.stroke(); }
+
+function drawRoller(x, topY, passPos){
+  const r = 17, cy = topY - r + 3, dir = 1;
+  // chassi e cabine (à direita do tambor)
+  ctx.fillStyle = css.machine; ctx.strokeStyle = css["machine-dk"]; ctx.lineWidth = 1.5;
+  rr(x+8, cy-14, 66, 16, 3); ctx.fill(); ctx.stroke();
+  rr(x+40, cy-36, 26, 22, 3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = css.glass; ctx.fillRect(x+44, cy-32, 18, 10);
+  ctx.fillStyle = css.tire; ctx.beginPath(); ctx.arc(x+64, topY-12, 12, 0, 7); ctx.fill();
+  // tambor com patas girando
+  const ang = x/r;
+  ctx.save(); ctx.translate(x, cy); ctx.rotate(ang);
+  ctx.fillStyle = css.machine;
+  for (let i=0;i<12;i++){ ctx.save(); ctx.rotate(i*Math.PI/6); ctx.fillRect(-2.5, r-1, 5, 6); ctx.restore(); }
+  ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = css["machine-dk"]; ctx.beginPath(); ctx.arc(0,0,4,0,7); ctx.fill();
+  ctx.restore();
+}
+
+function drawTruck(xT, fill, tilt, S){
+  const yb = 290;
+  // rodas e chassi
+  ctx.fillStyle = css.tire; for (const wx of [20, 98, 120]){ ctx.beginPath(); ctx.arc(xT+wx, yb, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = css["truck-dk"]; ctx.fillRect(xT+2, yb-20, 134, 8);
+  // cabine (à esquerda)
+  ctx.fillStyle = css.truck; rr(xT, yb-50, 38, 32, 4); ctx.fill();
+  ctx.fillStyle = css.glass; ctx.fillRect(xT+5, yb-45, 15, 12);
+  // caçamba (pivô no fundo traseiro)
+  const bx = xT+42, bw = 94, bh = 30, by = yb-20;
+  ctx.save(); ctx.translate(bx+bw, by); ctx.rotate(tilt*Math.PI/180);
+  // material solto: altura proporcional ao volume solto (até 1,15× a borda)
+  if (fill > 0.001){
+    const hMat = bh*1.15*fill, hNat = hMat/(1+st.E/100);
+    ctx.save(); ctx.beginPath(); ctx.rect(-bw+3, -bh-60, bw-6, bh+60); ctx.clip();
+    ctx.fillStyle = css.loose; ctx.beginPath(); ctx.moveTo(-bw+3, -3);
+    ctx.lineTo(-bw+3, -hMat*0.9); ctx.quadraticCurveTo(-bw/2, -hMat*1.25, -3, -hMat*0.9); ctx.lineTo(-3,-3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,.25)"; for (let i=0;i<Math.floor(40*fill);i++) ctx.fillRect(-bw+6+hash(i+40)*(bw-12), -3-hash(i+80)*hMat*0.95, 2.4, 2.4);
+    if (tilt < 1){ ctx.strokeStyle = css.ink; ctx.setLineDash([3,3]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-bw+3, -hNat); ctx.lineTo(-3, -hNat); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  ctx.strokeStyle = css["truck-dk"]; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-bw, -bh); ctx.lineTo(-bw, 0); ctx.lineTo(0, 0); ctx.lineTo(0, -bh); ctx.stroke();
+  ctx.restore();
+  // balão
+  if (fill > 0.001){
+    const loadSolto = R.perTrip*fill, loadCorte = loadSolto/(1+st.E/100);
+    const trip = Math.min(R.trips, Math.max(1, Math.ceil(S.fExc*R.trips - 1e-9)));
+    const bxb = clamp(xT-20, 4, V.W-236), byb = 172;
+    ctx.fillStyle = css.surface; ctx.strokeStyle = css.line; ctx.lineWidth = 1; rr(bxb, byb, 232, 50, 8); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xT+80, byb+50); ctx.lineTo(xT+88, byb+58); ctx.lineTo(xT+96, byb+50); ctx.fill();
+    ctx.fillStyle = css.ink; ctx.font = "600 12px system-ui,sans-serif"; ctx.textBaseline="middle";
+    ctx.fillText(`Volume transportado: ${fmt(loadSolto,1)} m³`, bxb+10, byb+16);
+    ctx.font = "11px system-ui,sans-serif"; ctx.fillStyle = css.muted;
+    ctx.fillText(`= ${fmt(loadCorte,1)} m³ de corte (+${fmt(st.E,0)}%) · viagem ${trip}/${R.trips}`, bxb+10, byb+34);
+  }
+}
+
+function drawExcavator(xE, S){
+  const yg = 300;
+  // esteiras e corpo
+  ctx.fillStyle = css.tire; rr(xE-36, yg-14, 72, 14, 7); ctx.fill();
+  ctx.fillStyle = css.road; for (let i=0;i<5;i++){ ctx.beginPath(); ctx.arc(xE-26+i*13, yg-7, 3.5, 0, 7); ctx.fill(); }
+  ctx.fillStyle = css.machine; ctx.strokeStyle = css["machine-dk"]; ctx.lineWidth = 1.5;
+  rr(xE-30, yg-38, 56, 24, 4); ctx.fill(); ctx.stroke();
+  rr(xE-4, yg-62, 26, 26, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = css.glass; ctx.fillRect(xE+1, yg-57, 16, 12);
+  // braço articulado (cinemática direta)
+  const pose = S.swing >= 0 ? poseAt(S.s) : POSE.lift;
+  const P0 = [xE+8, yg-42], L = [85, 65, 22];
+  const pt = (p, a, l) => [p[0] + l*Math.cos(a*Math.PI/180), p[1] - l*Math.sin(a*Math.PI/180)];
+  const P1 = pt(P0, pose[0], L[0]), P2 = pt(P1, pose[1], L[1]), P3 = pt(P2, pose[2], L[2]);
+  ctx.lineCap = "round";
+  ctx.strokeStyle = css["machine-dk"]; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(...P0); ctx.lineTo(...P1); ctx.stroke();
+  ctx.strokeStyle = css.machine; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(...P0); ctx.lineTo(...P1); ctx.stroke();
+  ctx.strokeStyle = css["machine-dk"]; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(...P1); ctx.lineTo(...P2); ctx.stroke();
+  ctx.strokeStyle = css.machine; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(...P1); ctx.lineTo(...P2); ctx.stroke();
+  // caçamba (triângulo com dentes)
+  const a = pose[2]*Math.PI/180, nx = -Math.sin(a), ny = -Math.cos(a);
+  ctx.fillStyle = css["machine-dk"]; ctx.beginPath(); ctx.moveTo(...P2); ctx.lineTo(...P3); ctx.lineTo(P2[0]+nx*16+(P3[0]-P2[0])*0.3, P2[1]+ny*16+(P3[1]-P2[1])*0.3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = css["machine-dk"]; [P1,P2].forEach(p=>{ ctx.beginPath(); ctx.arc(p[0],p[1],3.5,0,7); ctx.fill(); });
+  // material na caçamba e queda no caminhão
+  if (S.swing >= 0 && S.s > 0.3 && S.s < 0.66){ ctx.fillStyle = css.loose; ctx.beginPath(); ctx.arc((P2[0]+P3[0])/2+nx*5, (P2[1]+P3[1])/2+ny*5, 7, 0, 7); ctx.fill(); }
+  if (S.swing >= 0 && S.s >= 0.62 && S.s < 0.82){ ctx.fillStyle = css.loose; const f = (S.s-0.62)/0.2;
+    for (let i=0;i<9;i++){ const fy = ((i/9)+f)%1; ctx.beginPath(); ctx.arc(P3[0]-6+hash(i)*14, P3[1]+fy*30, 2.5+hash(i+3)*2, 0, 7); ctx.fill(); } }
+}
+
+/* ---- painel ao vivo ---- */
+let liveCache = "";
+function updateLive(S, gcLayer){
+  const done = t >= total();
+  const trips = Math.min(R.trips, Math.floor(S.fDump*R.trips + 1e-9));
+  const html = [
+    ["Escavado no corte", fmt(st.Vc*S.fExc,0)+" m³"],
+    ["Transportado (solto)", fmt(R.Vs*S.fDump,0)+" m³"],
+    ["Viagens concluídas", `${trips} / ${R.trips}`],
+    ["Compactado no aterro", fmt(R.Vcomp*S.fComp,0)+" m³"],
+    ["GC da camada atual", fmt(gcLayer*100,1)+"%"],
+  ].map(([l,v])=>`<div>${l}<b>${v}</b></div>`).join("");
+  if (html !== liveCache){ $("live").innerHTML = html; liveCache = html; }
+}
+function syncProgress(){ const p = t/total(); $("prog").value = Math.round(p*1000); $("progTxt").textContent = fmt(p*100,0)+"%"; }
+
+/* ---- controles ---- */
+$("bPlay").onclick = ()=>{ if (t >= total()) t = 0; playing = !playing; $("bPlay").textContent = playing ? "⏸ Pausar" : (t>0 ? "▶ Continuar" : "▶ Iniciar ciclo"); };
+$("bReset").onclick = resetAnim;
+$("spdSeg").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; speed=+b.dataset.s;
+  for (const x of $("spdSeg").querySelectorAll("button")) x.setAttribute("aria-pressed", x===b); });
+$("prog").addEventListener("input", e=>{ t = (+e.target.value/1000)*total(); $("progTxt").textContent = fmt(+e.target.value/10,0)+"%"; });
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  if (playing){ t += dt*speed; if (t >= total()){ t = total(); playing = false; $("bPlay").textContent = "▶ Repetir ciclo"; } syncProgress(); }
+  draw();
+  requestAnimationFrame(frame);
+}
+function repNote(){ $("repNote").textContent = `A animação mostra ${K()} ciclo(s) representativo(s); cada um equivale a ≈ ${fmt(R.trips/K(),1)} viagem(ns) reais. Os contadores exibem os volumes reais da obra.`; }
+
+/* =========================================================
+   5. INÍCIO
+   ========================================================= */
+readCss(); fillInputs(); resize(); compute(); syncProgress(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
